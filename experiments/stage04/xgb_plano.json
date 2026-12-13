@@ -1,0 +1,17 @@
+{
+  "data": "2026-12-12",
+  "git_base": "05de93bffe2b35437368a7c45211a4a08d0052f5",
+  "raw_sha256": "45bcf4df62ff2e237a74eb155cabfb4bbbc171219a0637daef44fdad07503dd0",
+  "dev_indices_sha256": "7d26baf21f40e763882fec50054ec6cb4889532d3f7c8dedbb797c1773e2a6f4",
+  "protocolo": "D18 complementa D17. development() 24000, reserva 6000 fechada. Estratificação com embaralhamento conforme plano.json e caderno 02.",
+  "seeds": [20181213], "folds": 5, "internas": 3, "base_interna_e_xgb": 20261212,
+  "semente": "Somar k de 1 a 5 à base interna. Registrar hashes de posições no desenvolvimento antes de ajustar.",
+  "contrastes": {"XGB2": ["RF2"], "XGB18": ["RF18", "Log18"]},
+  "entradas": "Mesmas da floresta correspondente. R e S diretos ou seis estados nominais one-hot denso local e doze montantes originais.",
+  "fixos": {"objective": "binary:logistic", "tree_method": "hist", "n_estimators": 80, "learning_rate": 0.1, "n_jobs": 1, "device": "cpu"},
+  "max_depth": [2, 4],
+  "motivo": "Contrastar interações rasas e um pouco mais complexas sem variar simultaneamente taxa e número de árvores.",
+  "selecao": "Menor Brier médio interno, primeira opção no empate. Reajuste em todo treino externo. Sem early stopping, pesos de classe, reamostragem, calibração ou revisão após avaliação.",
+  "avaliacao": "ROC-AUC, AP e Brier com predict_proba da classe 1. Em p >= 0.5, matriz, acurácia, acurácia balanceada, precisão, recall e F1. Médias externas, contagens somadas, curvas agrupadas. Apenas descritivo.",
+  "orcamento": "2 x 5 x (2 x 3 + 1) = 70 novos ajustes. Reusar agregados originais. Abortar por divergência de hash, partição, ambiente, inconsistência dos agregados ou previsão inválida."
+}

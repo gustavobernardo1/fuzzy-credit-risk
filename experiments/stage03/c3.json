@@ -1,0 +1,11 @@
+{
+  "id": "c3",
+  "data_local": "2026-12-12",
+  "origem": "D13 após C2. Herda configuração de c1.json, SHA-256 e versões em c1.lock.json, revisão adicional c3.lock.json.",
+  "arms": ["FF","RP","SR","SP","SR_rigido","SR_spline"],
+  "desenho": "Logística com efeitos principais S,R,P e um único par de produtos entre contrastes. FF aditivo, RP repete Sugeno, SR e SP condicionam recorrência ou volume pelo estado. SR_rigido muda só R, empate à direita. SR_spline controle independente de SR com B-splines lineares. Nada de recalibração.",
+  "primaria": "Brier SR menos FF. Pareamento e 1000 réplicas como em C1. Descritivo pós-inspeção. Modelos SR, SP, RP têm dimensões diferentes.",
+  "secundarias": "Calibração na primeira repetição, resíduos por S e por R em 0,1,2+ com pelo menos 50 ocorrências. Descrever MAE das médias condicionais ponderado pelo tamanho. Sem usar os resíduos como ajustes.",
+  "contrasts": [["SR","FF"],["SR","RP"],["SR","SP"],["SP","FF"],["SR","SR_rigido"]],
+  "orcamento": "6 x 15 avaliações, nenhuma busca. Abortar se SR e SR_spline diferirem mais de 1e-6 em probabilidade ou FF/RP divergirem em Brier mais de 1e-10 de C1. Encerrar em seguida."
+}

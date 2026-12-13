@@ -1,0 +1,129 @@
+{
+  "instante": "2026-12-12T22:06:30.057123-03:00",
+  "revisao": {
+    "git_base": "05de93bffe2b35437368a7c45211a4a08d0052f5",
+    "xgboost": "3.4.1",
+    "sha256": {
+      "experiments/stage04/xgb_plano.json": "820955002a1637aa2327c20a0ee9ab9857436c293f53393061dd95a45fd8a6fd",
+      "experiments/stage04/registro.json": "705a496916dcbeaddba5d2e70cedec858cf0e9356fcbd2947acfcd475e2196bc",
+      "requirements-stage04-xgb.txt": "ac45d1baea4620019f1b52bfe1a143df4d2f861b380564685ab99d705cf95ab1",
+      "src/stage04/xgb/protocolo.py": "1b5907162bc0fbc9d28573d805fa75492e4adf73161702f444fc3f95b4f5e7a6",
+      "src/stage04/xgb/02_machine_learning_convencional_xgb.txt": "711dac5b8487e55c309a6d810bc905a02aaad53d44699e556a22f82395b51d0d",
+      "results/stage04/dobras_ml.csv": "759e6f365deca8cccd1af125d98671bf079004d95f6c039c52a9e2a1e07d771a",
+      "results/stage04/ajustes.csv": "ebe073e60a7298e90c5e638397a725847d5f17283014790b4d155dd983b67014",
+      "results/stage04/resumo_ml.csv": "bb5f5dbc6a5951e8b281685eae103ea7009f16a25340df73c41eaa618c9c5547"
+    }
+  },
+  "divisoes": [
+    {
+      "dobra": 1,
+      "seed": 20261213,
+      "externa": {
+        "treino": "85cd803ca103a4883ded299eb305e588f924c26b565f045738b190057a8ce447",
+        "validacao": "0490a5705416322a9f9aab78d84a3465e43233964f688b4d43a1f1e085a37741"
+      },
+      "internas": [
+        {
+          "treino": "6a1b29d8703d1b62fde482d30109fb2780ae481b4b65003ccb9a1c1468276ff0",
+          "validacao": "cd9d97ade15e1bfabfda8e4dc3e448237325d207c22c72b8645f9fbcd272b338"
+        },
+        {
+          "treino": "f6587cb587b5196ba20be74ff0f6d0757e3b7b661ffe5eadeb8512cea80d1de9",
+          "validacao": "a25bc28d01a6abe8d506c8dfc3e5fe56e5a86e3e5ede263b5572ad916768ac32"
+        },
+        {
+          "treino": "a6174044726550d67658df70be15e75cae26d192b60508295a99a006d55a21c7",
+          "validacao": "bf4d7c0c353ec3a48be3b4237635f993cdd28f3953f61c4371cdd6817b4434dc"
+        }
+      ]
+    },
+    {
+      "dobra": 2,
+      "seed": 20261214,
+      "externa": {
+        "treino": "a6510ddc775eaedccf8c26ddb5d52d277739ba4f127c318849571cf4e5bba343",
+        "validacao": "bb40597bb2e9557de9b7cf40c7b3ada494cdaec9d1fa65800f042ce0eac4b4bc"
+      },
+      "internas": [
+        {
+          "treino": "eea1dbf10f7658cc12a0ec8b118d8e98b000527ec5c5df25b548961d5b4efb66",
+          "validacao": "62f450e189334fb113b229afd86a4408a504893156db454aaf6cfa7c7ad764a1"
+        },
+        {
+          "treino": "3bb2773bfcc2587b7a4f5f764b58d9d2970f8097d784c65444c5c4ebde78f796",
+          "validacao": "a4df80930588a8131db24002454e2556434dad8c94e81e176fc8b7bf02f7b23f"
+        },
+        {
+          "treino": "4ca61522105452a637e55eb060f3e41f4acccf8af84f42781079c41c6b0ca174",
+          "validacao": "4a223811cb1c92f9bed963145c389127cfd7b9a18ceb2aa3213c45811c9c8c0b"
+        }
+      ]
+    },
+    {
+      "dobra": 3,
+      "seed": 20261215,
+      "externa": {
+        "treino": "ae9346a37bab3f1c258d2be77c2217e0d96701e68230c90a3d62980137335028",
+        "validacao": "aca37a471180aba0d9146dc6836eb5f814aba6f57bc51ac4e6a8bbac13e9f197"
+      },
+      "internas": [
+        {
+          "treino": "64116af658b2b26925769f898699a8be511eee16f8bb7b4b038bdb94f66089c7",
+          "validacao": "02335ea616d0c2054a6cee53103f350b9794e9b8b6e4034f1b409b0396d072e6"
+        },
+        {
+          "treino": "b3f32f37d1d231051668cdbe2b79f9fbd56f92ca18e835ae04b9c5534de30f27",
+          "validacao": "9467549875dfd29945629e76b389632d05a8386a046ee447fe30461b3d1af07e"
+        },
+        {
+          "treino": "38a2ac943bef69580e9811e15afd6b763e8ce122c23b3f9a0634428211e328ed",
+          "validacao": "aa51f8095c8cd5be643bb55bbe52a6215803f0dd325494a559938c67314302ec"
+        }
+      ]
+    },
+    {
+      "dobra": 4,
+      "seed": 20261216,
+      "externa": {
+        "treino": "74fdd8989266b6f81ccbfe959ba4112b10214cee17e980606136eccef74d2480",
+        "validacao": "e65e1a6c7ca5c68746f668a8155f92e43873e57619ebbbe4de2713a3ff159214"
+      },
+      "internas": [
+        {
+          "treino": "b77cc763b78e70dd6b46a544b24fde60e1afa454be528cdbd382edd9e0f22971",
+          "validacao": "2309b30e48fc0a721aa342602590436c7431c32faa77cb9f38e3f603d24c02f7"
+        },
+        {
+          "treino": "583bc4629e1edf4c15e9a2d500750f8751f35df8c3c2278a186b9f30a158fe23",
+          "validacao": "6c83d9ce39714bec80c4ac6182a47823b09817bc01d24ff8f1468a80e49685b6"
+        },
+        {
+          "treino": "b5dc8f92b938d5c4792de3ca97751449d2bbb71ed55acd8dbdbe664cfe9c3f83",
+          "validacao": "4c52d547c29dff8eadedd6fbc85b56d696baaada0f668d7947b34a338ff6402b"
+        }
+      ]
+    },
+    {
+      "dobra": 5,
+      "seed": 20261217,
+      "externa": {
+        "treino": "577fd8ca5bfbd4031b0afd2f80f3d5de29314cfedb5432762314b1a1e3cc127a",
+        "validacao": "a5beeb480836e08c9b26e6853a6963b0933c0ede9f0a5e8994b4ecd73295cdf8"
+      },
+      "internas": [
+        {
+          "treino": "2b9956b0f84dd0a434e6b21a60457ee829a8fefc8208d22c73729bc0c1c45960",
+          "validacao": "491e82b82bdffbcae2a5950561a6fe9d423fff6c86a6078e9af08f84c26eecbc"
+        },
+        {
+          "treino": "a337115dcb88c3fd38d48cd96e8de343bd3c070bf7dc4e9e3f560e92e5a972d8",
+          "validacao": "bb77171f3372520864b2b059daa6aaa6ebc68d1333f9b2f3648f91067aeb27d7"
+        },
+        {
+          "treino": "653f714b785af4c24eece064692228c31e8675f98da07009a3f502b493b5bbf5",
+          "validacao": "cab624abc3dedc1e93ed36a0010531f9ddc2ea917381075cc18d81fd30ba6048"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "instante": "2026-12-12T22:05:21.683258-03:00",
+  "base_git": "05de93bffe2b35437368a7c45211a4a08d0052f5",
+  "objetivo": "Auditoria independente. Sem busca, novos modelos, classificacao de desempenho ou alteracao das particoes.",
+  "ambiente": {
+    "python": "3.12.4",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.7.2",
+    "xgboost": "3.4.1"
+  },
+  "inicial": {
+    "experiments/stage04/registro.json": "705a496916dcbeaddba5d2e70cedec858cf0e9356fcbd2947acfcd475e2196bc",
+    "experiments/stage04/complemento_plano.json": "b5e0e6bb7cea945462be4b45ae396ae684bb1b65df530ee3d0ebb981a4a23860",
+    "results/stage04/grade.csv": "3e82abd327debe32083b12cc6a35ce97190068f2e0260a9e06e009df7490e621",
+    "tests/test_fuzzy.py": "e98318d4b1a2259fd96dd86afa17c4069357b8bb3518bddcdafc8cc570a3eaea",
+    "src/fuzzy/__init__.py": "b785625a16dd162d6b9884d1efffeb6a8a3d5cae06b22d1b4283617fa97f997f",
+    "src/fuzzy/anfis.py": "fe3e0ce0829bb58d085c8f5899f417df85a3580eb229a1977b702b7710692d09",
+    "src/fuzzy/executar.py": "119c6062a6e226568d40e94542ad6129e1e942e4319826c5d4e4177528ca8e59",
+    "src/fuzzy/figuras.py": "63822c6a82c2d1a0d7bfaec95772fe646c3f98a819b9f544a6b0f1d95b63bc32",
+    "src/fuzzy/sugeno.py": "1affc9b328d2d81464a1a364d3656279a757dc77e6547d30a84f70721a06810e",
+    "src/fuzzy/04_sugeno_ordem_zero.txt": "53812addc437cbf505e02e72172aa26bf818e7b041a6c565765d7a0802dc912c",
+    "src/fuzzy/05_sugeno_primeira_ordem.txt": "dea3acaf32985178ed7f054e561779cc35b7f50d01ee8ca1ab41093d30ccd836",
+    "src/fuzzy/06_anfis_introdutorio.txt": "9c9b2e2d1df423c4d60b1951a9423b64928dce556a83e26d6468170ada132ae1",
+    "notebooks/stage04/01_analise_exploratoria.ipynb": "0583f6ff747602842db6fa0bc78ab19d1aeb24ad6ef6a4e93d4ec3f6509313ab",
+    "notebooks/stage04/02_machine_learning_convencional.ipynb": "24f68671ba9f6df864a44c23d9b70957878c66f382e0b4592dc7ebc3a6030673",
+    "notebooks/stage04/03_inferencia_fuzzy_introdutoria.ipynb": "8d06996745fb0da34454528baf9098a5a5d6cfa721989fb32f97fa1a75c792e9"
+  },
+  "raw_sha256": "45bcf4df62ff2e237a74eb155cabfb4bbbc171219a0637daef44fdad07503dd0",
+  "dev_indices_sha256": "7d26baf21f40e763882fec50054ec6cb4889532d3f7c8dedbb797c1773e2a6f4",
+  "sementes": "C1 20181213, internas 20261212+k. Sinteticos 20261212. Demais conforme registros conferidos antes da reproducao.",
+  "orcamento": "Casos sinteticos e testes algebricos sem selecao. Uma reproducao isolada por caderno complementar registrado, mais 03. Ajustes conforme planos originais, somente development(). Nova revisao se houver correcao. Sem reabrir etapas anteriores.",
+  "criterios": "Igualdade de fontes, hashes e particoes. Interromper por divergencia de registro. Pesos finitos, normalizados (1e-12), centroides a 1e-9, posto, condicionamento, gradientes centrais h=1e-6 atol=1e-6 rtol=1e-5, metricas e contagens independentes (1e-10 e exatas). Explicitar diferencas e lacunas.",
+  "revisao": "Instantaneo inicial anterior a conclusao dos complementos. Para replicar, exigir registros proprios e fixar a revisao efetiva da auditoria em separado."
+}

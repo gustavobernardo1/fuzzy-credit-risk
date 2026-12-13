@@ -1,0 +1,31 @@
+{
+  "instante": "2026-12-12T20:07:19.290544-03:00",
+  "git_base": "05de93bffe2b35437368a7c45211a4a08d0052f5",
+  "revisao": {
+    "sha256": {
+      "experiments/stage04/plano.json": "2fee7a3e3c888df6715237b2b81d62b9e81c9e95392dad493398107329671c58",
+      "experiments/stage03/c1.json": "b1b20427c876a94ee8c8ff354cf24958ab94258856f58b639d1f79c9d212fd18",
+      "src/stage03/protocol.py": "9bb12a84f678533072a23d3962eb80c03a45bba8095147bb0b4d03770d56c171",
+      "results/stage03/c1/divisoes.csv": "e2c677e2a375bf5b5665ade8e0f8fd6cf72a93b7553efc9ed1d7c588c0eb68c7",
+      "data/metadata/stage02_sources.json": "469286b96ecb5f283ca628d92f4af3153fb4ae028c996dba167e806bbeee5fc7",
+      "data/metadata/stage02_splits.json": "a1bdfc2db2f5da4c29a7aa9c2009e9d072754182ff815df2bf873ee18bca3442",
+      "scripts/local.ps1": "663493ef7b28ae0342950ba28b88ed7de9d1bfd980560de453a7f87c95a98b60",
+      "requirements.txt": "59572e4b7de7d1ca6213fcfb5d2a9562101efe00360aa3ba51b576d0dd93382d",
+      "src/stage04/__init__.py": "07b329e75722c3a06a133a2f0d689b343cd7fb4a801944c5f091c35beae0cd42",
+      "src/stage04/base.py": "e4392cd2d1112ba89eccf7c9363222080fdd2d26d7cb2ad4fabd8c509891c759",
+      "src/stage04/comum.py": "602e2a644ca241c1bcc688597bb5379aaa5da6798f89e13ad5043bcd7ddf3dd9",
+      "src/stage04/executar.py": "0dc954bceb18341fca05acc2cfb2955bb000c8c09c7eb05a327fbacabff6108c",
+      "src/stage04/01_analise_exploratoria.txt": "8b8ecc25b3ebb682042709ff728a772562e3f50128b390c0e2b47fa3154c71d3",
+      "src/stage04/02_machine_learning_convencional.txt": "204cacbf684fb9777a4865de2bdcac7621dd810c02faffc6ba6987d481fdc080",
+      "src/stage04/03_inferencia_fuzzy_introdutoria.txt": "bbcec5b1e89a3a5948a7dccabc42456be682cb948cac2de821302a5c2fe45827"
+    },
+    "ambiente": {
+      "python": "3.12.4",
+      "numpy": "2.2.6",
+      "pandas": "2.3.3",
+      "scipy": "1.15.3",
+      "scikit-learn": "1.7.2",
+      "matplotlib": "3.10.7"
+    }
+  }
+}

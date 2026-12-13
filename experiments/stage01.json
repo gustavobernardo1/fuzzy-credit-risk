@@ -1,0 +1,32 @@
+{
+  "id": "stage01",
+  "date": "2026-12-12",
+  "status": "executado",
+  "code": "758915100662f1ecca18538a3109b8f2062a23ed",
+  "command": "scripts/reproduce.ps1",
+  "os": "Windows-10-10.0.19045-SP0",
+  "python": "3.12.4 (tags/v3.12.4:8e8a4ba, Jun  6 2024, 19:30:16) [MSC v.1940 64 bit (AMD64)]",
+  "packages": "requirements.txt",
+  "inputs": "data/metadata/sources.json",
+  "split": "data/metadata/split.json",
+  "seed": 20181212,
+  "cv": "5 dobras estratificadas de desenvolvimento, m?dias simples",
+  "smoothing": 20,
+  "n_diagnostics": 31,
+  "holdout_evaluated": false,
+  "tests_passed": 12,
+  "same_machine_identical_outputs": 11,
+  "hashes_sha256_text_lf": {
+    "DATA_DICTIONARY.md": "7e89356e78a9588df83b79b2e8aaf53773f786db3a0b93ac11cb0c7ce255f71a",
+    "docs/FUZZY_CANDIDATES.md": "62256145d0a17691236a0c237e5106eb591bc6a562ba098a44425227f945155c",
+    "docs/NOTEBOOK_INVENTORY.md": "8cba93a9213739ccee01fd18e59fa6613c30bb2ff1ebd00b3a7e2a57223763d5",
+    "results/figures/development.png": "b8b18c1a42eb41dfd43a9f247fda903ea38ac1dcb4baf09edce9ae12dd7908ec",
+    "results/metrics/stage01.json": "32c2c2dc599ef59d90a4a4f26878a1c6c1a9c6ca80020da7a31552d3bb1b9796",
+    "results/tables/correlations.csv": "21dc69530a60ff84bff0bc8f5620a4d87519a5c166d066beaf78a3bd2b7554fd",
+    "results/tables/dependence.csv": "6b597873dd2556c6e47916204b72a265a91c59aaa46da41f164726dd3cf73278",
+    "results/tables/folds.csv": "3355b1494942442d03e8fe8647af5b5e6e9df42b8e3cf3e374854db2bdcf2a65",
+    "results/tables/missing.csv": "3a4f94e75117f5c6639d792e9f6fb42e6ae2fc68ece02f0fa3f529eabce9699b",
+    "results/tables/profile.csv": "5c2b0b11885c9c773e43f3f0b0d9c1061983182df7ee660133536daee5d939dc",
+    "results/tables/rates.csv": "12527b9709982174426091756f1c6505fee1a6f1ce2ba75b37428578ab8b44e8"
+  }
+}

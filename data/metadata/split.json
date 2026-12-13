@@ -1,0 +1,20 @@
+{
+  "seed": 20181212,
+  "raw": "b00adcff538e20554c5e2e98efaddd2870cb511370a4ccd617bf22d61655bfb4",
+  "n": 45000,
+  "n_dev": 33392,
+  "n_holdout": 8349,
+  "n_unlabeled": 3259,
+  "dev": "c17e68c94dcffe25d5a98151347075361613e3444dd4abc5bbc87c0f5aa5c981",
+  "holdout": "788aa78dedf7b3ae5320f5cd01c5ff793c6655762c36b2cb91969b51c53e0950",
+  "unlabeled": "1da8bc970e9dd45bf638efc8c67976e24fd56bdbd55bfe80799102d11965734f",
+  "shared_ids_public_test": 0,
+  "identical_x": 0,
+  "identical_rows": 0,
+  "missing_income": 562,
+  "profile_duplicates": 561,
+  "label_counts": {
+    "False": 35080,
+    "True": 6661
+  }
+}

@@ -1,0 +1,7 @@
+category,check,count,denominator,percent,detail
+conformidade_codetable,valores_fora_do_codetable_oficial,0,14400,0.0,Verificação de todas as 17 variáveis codificadas + alvo contra codetable.txt de Grömping (2019).
+cobertura_categorias,purpose_igual_7_education,0,800,0.0,Categoria 7 (education) prevista no codetable.txt com frequência zero no desenvolvimento (purpose=8 'vacation' tem 8 casos).
+estrutura_fuzzy,variaveis_continuas_reais_de_20,3,20,15.0,"Apenas 3/20 variáveis são contínuas (duration, amount [transformada monotonicamente] e age); 17/20 são categóricas/ordinais pré-discretizadas."
+plausibilidade_financeira,duration_menor_ou_igual_zero,0,800,0.0,Prazo em meses <= 0 (esperado zero).
+plausibilidade_financeira,amount_menor_ou_igual_zero,0,800,0.0,Montante em DM transformado <= 0 (esperado zero).
+plausibilidade_financeira,age_menor_18_ou_maior_100,0,800,0.0,"Faixa etária observada no desenvolvimento: [19, 75] anos."

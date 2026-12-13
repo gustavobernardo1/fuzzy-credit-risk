@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Da contagem ao alerta • UCI 350</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,#172e41)}
+main{max-width:820px;margin:12px auto}
+h2{font-size:18px;margin:0 0 5px;letter-spacing:-.02em}
+p{margin:4px 0 12px}small,.obs{font-size:13px;color:var(--muted-foreground,#546678)}
+.row{display:grid;grid-template-columns:110px 1fr 60px;gap:10px;align-items:center;font-size:14px;margin:9px 0}
+.track{height:14px;background:var(--secondary,#e4edef);border-radius:3px;overflow:hidden}
+.fill{height:100%;background:var(--chart-2,#167477)}
+.row:first-of-type .fill{background:var(--chart-1,#4560ab)}
+.row.extra{margin-top:14px;border-top:1px dashed var(--border,#bfcbd2);padding-top:12px}
+.extra .fill{background:var(--chart-3,#b15e28)}
+b,output{font-variant-numeric:tabular-nums}
+.box{background:var(--card,#f3f7fa);border-radius:var(--radius,12px);border:1px solid var(--border,#d3dee6);padding:16px;margin-top:18px}
+.controls{display:flex;gap:16px;flex-wrap:wrap}
+label{flex:1;min-width:155px;font-size:14px}
+input{display:block;width:100%;margin:10px 0;accent-color:var(--chart-2,#167477)}
+svg{height:119px;width:100%;display:block;overflow:visible}
+button{cursor:pointer;padding:5px 10px;border:1px solid var(--border,#a4bdc5);border-radius:6px;background:var(--secondary,#fff);color:inherit;font:inherit;font-size:13px}
+#valor{font-size:20px;font-weight:650;color:var(--chart-2,#167477)}
+#conta{font-size:13px}
+</style>
+<main>
+<h2>Precisão média de ranking (AP)</h2>
+<p class="obs">UCI 350 · 24.000 casos de desenvolvimento · média de cinco dobras · escala de 0 a 1</p>
+<div class="row"><span>Mamdani · 2</span><div class="track"><div class="fill" style="width:47.138%"></div></div><b>0,4714</b></div>
+<div class="row"><span>Floresta · 2</span><div class="track"><div class="fill" style="width:49.969%"></div></div><b>0,4997</b></div>
+<div class="row extra"><span>Floresta · 18</span><div class="track"><div class="fill" style="width:55.257%"></div></div><b>0,5526</b></div>
+<p class="obs">Só os dois primeiros modelos recebem as mesmas entradas. A última floresta recebe os 18 campos mensais.</p>
+<section class="box">
+<h2>O que muda quando o atraso é recente?</h2>
+<p class="obs">Experimente as quatro regras com um histórico fictício. S = 0 reúne os códigos sem sinal positivo.</p>
+<div class="controls">
+<label>Meses positivos de abril a agosto · <b id="nr">1</b><input id="r" type="range" min="0" max="5" value="1"></label>
+<label>Sinal de setembro · <b id="ns">1</b><input id="s" type="range" min="0" max="9" value="1"></label>
+</div>
+<button id="a">Exemplo A</button> <button id="b">Exemplo B</button>
+<svg viewBox="0 0 530 119" role="img" aria-label="Conjuntos de alerta cortados e centroide">
+<g fill="none" stroke="currentColor" opacity=".35"><path d="M13 88L97 10L181 88L265 10L349 88L433 10L517 88Z"/></g>
+<path id="area" fill="var(--chart-2,#167477)" opacity=".55"/>
+<path id="centro" stroke="var(--chart-1,#4560ab)" stroke-width="3" stroke-dasharray="5 3"/>
+<g fill="currentColor" text-anchor="middle" font-size="14"><text x="97" y="108">Baixo · 1</text><text x="265" y="108">Médio · 3</text><text x="433" y="108">Alto · 5</text></g>
+</svg>
+<div aria-live="polite"><div id="valor"></div><div id="conta"></div></div>
+<small>O alerta é o centro de massa da região colorida. Não tem interpretação probabilística.</small>
+</section>
+</main>
+<script>
+const el = id => document.getElementById(id), fmt = x => x.toFixed(3).replace('.',',');
+function calcular(){
+ const r=+el('r').value,s=+el('s').value,u=Math.min(1,r/4),v=Math.min(1,s/2),m=Math.min;
+ const w=[m(1-u,1-v),m(1-u,v),m(u,1-v),m(u,v)];
+ const h=[w[0],w[2],Math.max(w[1],w[3])],a=h.map(x=>2*x-x*x);
+ const soma=a.reduce((x,y)=>x+y,0),mom=a[0]+3*a[1]+5*a[2],x=13+84*mom/soma;
+ el('nr').textContent=r;el('ns').textContent=s;
+ el('area').setAttribute('d',h.map((y,i)=>{let l=13+i*168;return 'M'+l+' 88 L'+(l+84*y)+' '+(88-78*y)+' H'+(l+168-84*y)+' L'+(l+168)+' 88Z'}).join(' '));
+ el('centro').setAttribute('d','M'+x+' 3 V92');
+ el('valor').textContent='Alerta de '+fmt(mom/soma)+' na escala de 0 a 6';
+ el('conta').textContent='Ativações das regras 1 a 4 · '+w.map(fmt).join(' / ')+'  ·  Momento '+mom.toFixed(4).replace('.',',')+' ÷ área '+soma.toFixed(4).replace('.',',');
+}
+for(const id of ['r','s'])el(id).oninput=calcular;
+el('a').onclick=()=>{el('r').value=1;el('s').value=1;calcular()};
+el('b').onclick=()=>{el('r').value=3;el('s').value=0;calcular()};
+calcular();
+</script>
+</html>

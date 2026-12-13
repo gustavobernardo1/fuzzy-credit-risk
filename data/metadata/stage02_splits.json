@@ -1,0 +1,42 @@
+{
+  "uci_default_credit_card": {
+    "seed": 20261212,
+    "raw_sha256": "45bcf4df62ff2e237a74eb155cabfb4bbbc171219a0637daef44fdad07503dd0",
+    "n_total": 30000,
+    "n_cols": 25,
+    "n_predictors": 23,
+    "n_dev": 24000,
+    "n_holdout": 6000,
+    "dev_indices_sha256": "7d26baf21f40e763882fec50054ec6cb4889532d3f7c8dedbb797c1773e2a6f4",
+    "holdout_indices_sha256": "0d04b7549c312c372bfb4a2015066c0ec5ca7f81d91d414f560afd8df069acd0",
+    "missing_total_cells": 0,
+    "exact_duplicate_rows": 0,
+    "duplicate_covariate_rows": 56,
+    "duplicate_covariate_plus_target": 35,
+    "id_unique": true,
+    "target_counts_full": {
+      "0": 23364,
+      "1": 6636
+    }
+  },
+  "uci_south_german_credit": {
+    "seed": 20261212,
+    "raw_sha256": "5f363343f356ca38a0236baab849e472846399b2176ccc5bd686483dd8a7562f",
+    "n_total": 1000,
+    "n_cols": 21,
+    "n_predictors": 20,
+    "n_dev": 800,
+    "n_holdout": 200,
+    "dev_indices_sha256": "08cc95ea963b5654e7a78d61770d8b60c307b93045a2874c65c9310121926914",
+    "holdout_indices_sha256": "97ac8809e99c3177bfcec92fdf2551cdabb6d901b6b9c6a05369e72a3a835daa",
+    "missing_total_cells": 0,
+    "exact_duplicate_rows": 0,
+    "duplicate_covariate_rows": 0,
+    "duplicate_covariate_plus_target": 0,
+    "id_unique": null,
+    "target_counts_full": {
+      "0": 300,
+      "1": 700
+    }
+  }
+}

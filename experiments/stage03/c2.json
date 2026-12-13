@@ -1,0 +1,13 @@
+{
+  "id": "c2",
+  "data_local": "2026-12-12",
+  "origem": "D12 após C1. Herdar integralmente c1.json e c1.lock.json para hashes, revisão, sementes, algoritmo, coorte e métricas. Novo registro em c2.lock.json.",
+  "arms": ["EE","DE","FE","EF","DF","FF","no1","livre","caudas","centro"],
+  "desenho": "Primeira letra R, segunda P. E rígido à esquerda, D rígido à direita (só R=1 muda), F chapéus. Mesma logística de C1. no1 substitui nó interno de R por 1 em FF. livre substitui R por indicadores de 0..5 em FF. caudas e centro trocam quantis positivos de P em FF por [5,50,95] ou [20,50,80] percentuais.",
+  "primaria": "Mudança de Brier DE menos EE e resíduo FF menos DE. Diagnóstico descritivo da contribuição de cada R ao Brier. Não selecionar nó ou modelo.",
+  "secundarias": "AP original e esperança exata da AP de uma permutação uniforme dentro de cada empate de escore (10 casas). Usar contagens, correção sem reposição, nenhuma aleatorização adicional. Diagnosticar suporte e mudança de logits de R em relação a zero.",
+  "contrasts": [["DE","EE"],["FF","DE"],["FF","DF"],["FF","FE"],["FF","EF"],["DF","DE"],["no1","FF"],["livre","no1"],["caudas","FF"],["centro","FF"]],
+  "sensibilidade": "Uma repetição GroupKFold 5 com shuffle, semente 20181213. Grupos de perfis X6..23 exatos, sem alvo. Médias descritivas por dobra e diferenças EE,DE,FF,no1. Sem bootstrap de grupos.",
+  "repetir_c1": "EE e FF devem reproduzir Brier de C1 em todas as dobras até 1e-10.",
+  "orcamento": "10 braços x 15 dobras + 4 x 5 agrupadas. Bootstrap de C1 nas 15 dobras. Sem tuning ou limiar. Encerrar com a decomposição."
+}

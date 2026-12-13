@@ -1,0 +1,34 @@
+relatorios,fonte,evidencia,ressalva
+02–07,UCI350,"Campos, moeda, calendário, licença, população",Sem definição de −2 e 0 ou data do limite
+"02, 08",YehLien2009,"Seis métodos, suavização, Taiwan e outubro","25 mil no texto, identidade com depósito não estabelecida"
+"04, 05, 08",Zadeh1965,"Pertinência em [0,1]","Leitura parcial, sem âncoras financeiras"
+"04, 05, 08",zadeh1975,Termos e regra semântica,Sem auditoria integral
+"04, 08",mamdani1974,Motor a vapor e interpretação de regras,"Sem reprodução, detalhes do centroide não inferidos do resumo"
+"04, 08",TakagiSugeno1985,Modelos locais e inferência,"OCR imperfeito, consulta parcial"
+"05, 08",gacto2011interp,"Complexidade, semântica, cobertura e distinguibilidade",Sem protocolo universal de escolha
+"04, 05, 08",Hunt1995,Precedente de equivalência funcional,Condições completas não auditadas
+08,lessmann2015bench,"Benchmark, variação entre métricas","Parte dos dados proprietária, código não localizado no manuscrito"
+"02, 08",bfmghc2026taiwan,Uso fuzzy da UCI e resultado de ordenação,Isolamento de agrupamento por dobra não confirmado
+"02, 08",tfm_credit_2026,PD2 e comportamento agregado em discriminação e Brier,"Estudo multibase, sem código próprio confirmado"
+"02, 08",Bhandary2025,Seis modelos e identificação pelo DOI da UCI,Protocolo próprio e código não verificado
+"02, 08",Ellis2026,"Quatro modelos, equidade e UCI",Contagem de atributos divergente da ficha
+04,Qiu2013,Axiomas e exemplos de normas e conormas,Não seleciona operador para crédito
+04,Roldan2023,Número fuzzy e suporte limitado,Há convenções alternativas
+"04, 07",Inferencia,"Mínimo, máximo e centroide","Exemplo de engenharia, não valida o piloto"
+"06, 07",SklearnAP,AP por blocos,Não estima custo ou calibração
+"02, 03",uci_default_credit_card,Aquisição e triagem,Ver hashes no manifesto
+"02, 03",uci_south_german_credit,Aquisição e triagem,Ver hashes no manifesto
+01,Espelho0,"Escopo e proveniência, desafio identificado como 2018",Sem licença localizada
+01,Espelho1,"Escopo e proveniência, desafio identificado como 2018",Sem licença localizada
+01,Espelho3,"Escopo e proveniência, desafio identificado como 2018",Sem licença localizada
+01,Espelho4,"Escopo e proveniência, desafio identificado como 2018",Sem licença localizada
+01,Anexo,Auditoria estática,Ordem de execução desconhecida
+01,Dropbox,Identidade na consulta,Sem hash da época do notebook
+01,"Etapa 1, inventário e results/tables","Contagens, riscos e associação univariada",Sem reexecução do anexo
+02,results/dataset_selection/comparison.csv,Triagem de 14 bases,Pesos propostos
+"03, 05","perfil, taxas, postos, frequencias e composicao",Associação e distribuição,Só desenvolvimento
+"04, 05","Etapa 3, matematica.md e C1",Equivalência local,Caso particular
+06,"dobras_ml, ajustes e resumo_ml",Validação aninhada,Uma repetição
+07,grade e pares,Cobertura e diferenças pareadas,Hipótese didática
+07,"C1, C2, C3b",Ponte com pilotos anteriores,C3 interrompido
+"09, 10","Relatórios 01 a 08, D15–D17",Síntese de estudo,Sem validação final

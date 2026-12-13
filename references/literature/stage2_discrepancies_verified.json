@@ -1,0 +1,34 @@
+{
+  "audit_date_utc": "2026-12-12T22:22:41.322295+00:00",
+  "document_audited": "docs/LITERATURE_REVIEW_PRELIMINARY.md",
+  "discrepancies": [
+    {
+      "id": "D1",
+      "citation": "Akkoç (2012)",
+      "stage2_claim": "DOI 10.1016/j.ejor.2012.04.017",
+      "verified_fact": "O DOI 10.1016/j.ejor.2012.04.017 pertence a artigo não relacionado ('Optimizing contracted resource capacity with two advance cancelation options', EJOR 2012). O DOI verdadeiro de Akkoç (2012) em EJOR 222(1):168–178 é 10.1016/j.ejor.2012.04.009.",
+      "verification_source": "CrossRef API & OpenAlex API"
+    },
+    {
+      "id": "D2",
+      "citation": "Zhou et al. (2022)",
+      "stage2_claim": "Publicado em Mathematical Problems in Engineering (DOI 10.1155/2022/3950210)",
+      "verified_fact": "O DOI 10.1155/2022/3950210 ('Credit Risk Assessment Modeling Method Based on Fuzzy Integral', Y. Zhou) foi publicado em Mobile Information Systems (2022), não em Mathematical Problems in Engineering.",
+      "verification_source": "CrossRef API & OpenAlex API"
+    },
+    {
+      "id": "D3",
+      "citation": "Latinovic et al. (2018)",
+      "stage2_claim": "Referenciado preliminarmente como Ignjatović et al. / chave ignjatovic2018bcfl",
+      "verified_fact": "A leitura integral do PDF (DOI 10.2991/ijcis.11.1.31) confirmou autoria exata: M. Latinovic, I. Dragovic, V. Bogojevic Arsic & B. Petrovic (2018), IJCIS 11:414–427.",
+      "verification_source": "PDF integral Atlantis Press & CrossRef API"
+    },
+    {
+      "id": "D4",
+      "citation": "Baesens et al. (2026) — arXiv:2605.18147v1",
+      "stage2_claim": "Indexação OpenAlex lista título alternativo 'Tabular Foundation Models for Credit Risk Prediction: A Dedicated Review and Empirical Comparison'",
+      "verified_fact": "O texto integral oficial arXiv:2605.18147v1 (18 maio 2026) tem título 'Foundation Models for Credit Risk Prediction: A Game Changer?' (12 autores).",
+      "verification_source": "HTML integral arXiv:2605.18147v1 & OpenAlex API"
+    }
+  ]
+}

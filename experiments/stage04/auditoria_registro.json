@@ -1,0 +1,16 @@
+{
+  "instante": "2026-12-12T22:09:28.615176-03:00",
+  "sha256": {
+    "scripts/auditoria_stage04.py": "1c6fe54e846d6aec863425691e4811588afcdcc3a1dbe74ccce8de9763649af6",
+    "tests/test_auditoria_stage04.py": "5dd3eff621ca7ee844c047aee1f04edc1a8a6cdc97e472ef269d6a66541cfcf7",
+    "experiments/stage04/auditoria_plano.json": "ce4b1fd03338ecc5cc445c59481978b7253cd096f16a9fc659d0e7173b3e71b3",
+    "experiments/stage04/registro.json": "705a496916dcbeaddba5d2e70cedec858cf0e9356fcbd2947acfcd475e2196bc",
+    "experiments/stage04/complemento_registro.json": "7cbf64b7efc9372cb7f5c6ad230130721bdf438e80e5cf991acc838509476267",
+    "experiments/stage04/xgb_registro.json": "3ebf44827ef075b04a41c61e515d360a891fe58de78043e093d4d1f253ec6f69",
+    "notebooks/stage04/03_inferencia_fuzzy_introdutoria.ipynb": "8d06996745fb0da34454528baf9098a5a5d6cfa721989fb32f97fa1a75c792e9",
+    "notebooks/stage04/02_machine_learning_convencional_xgb.ipynb": "ba85cbe80b4e31c3043f6d70029986df0dde1b591e22497604446f8321516bc5",
+    "notebooks/stage04/04_sugeno_ordem_zero.ipynb": "24e44464bfc6c73e3cdfc2243a5dd1b6c2c5b1d5927ed50529062fcf45d095c2",
+    "notebooks/stage04/05_sugeno_primeira_ordem.ipynb": "a3a232a799821b2e46855e10a9e4a5dd2023cdc3ae310e1066ccd526850a9d73",
+    "notebooks/stage04/06_anfis_introdutorio.ipynb": "b1beeb808c75f64b6a1034f47854c0f81322431a5584682a4524c747e0ecd6a6"
+  }
+}

@@ -1,0 +1,25 @@
+# Seleção preliminar de conceitos
+
+## O que se pretende medir
+
+**Fato documentado.** Na formulação de [Zadeh (1965)](https://doi.org/10.1016/S0019-9958(65)90241-X), um conjunto fuzzy A em X admite μ_A de X em [0,1]. O caso clássico usa só 0 e 1. Pertinência expressa compatibilidade com o predicado. Uma conta exata de 12 pode ser parcialmente compatível com “muitas contas”. Isso independe da frequência de inadimplência entre pessoas com 12 contas. Dois predicados não precisam somar um.
+
+**Decisão metodológica.** Adotar para número fuzzy a convenção de subconjunto normal, convexo em sentido fuzzy, semicontínuo superiormente e de suporte compacto em ℝ. Seus cortes {x | μ(x) ≥ α}, 0 < α ≤ 1, são intervalos fechados encaixados. Seria uma representação de valores plausíveis de uma observação imprecisa, distinta do conjunto linguístico aplicado ao valor pontual. Uma gaussiana não truncada como predicado não atende a essa convenção de suporte.
+
+Vagueza concerne à fronteira de “alto”. Incerteza epistêmica inclui ignorar a unidade da renda. Aleatoriedade concerne ao mecanismo de resultados possíveis. Probabilidade quantifica eventos sob um modelo. Variabilidade é dispersão entre registros. Erro de medição é discrepância em relação ao valor de referência. Ausência é falta de registro. Um desvio-padrão populacional não dá o erro individual. Nem duas rendas discordantes garantem um intervalo que contenha a verdadeira.
+
+## Critérios propostos para discussão
+
+**Hipótese.** A significa plausibilidade linguística forte. B requer validação semântica ou empírica adicional. C é possibilidade de imprecisão individual a investigar, sem autorização para atribuir número fuzzy agora. D preserva representação clássica se elegível. E retira da lista principal de entradas, inclusive alvos. Classes sobrepostas explicitam alternativas condicionais. Nenhum escore de crédito vira probabilidade por estar entre zero e um.
+
+- **Renda estimada e contas.** Há ordem e fronteiras vagas para pouco ou muito, mas os conceitos são relativos à população. Mais contas não significa monotonicamente mais risco. Testar ombros monotônicos lineares saturantes ou sigmoidais para extremos. No meio, trapézio se houver núcleo plausível, triângulo se houver pico único, sino generalizado ou gaussiana com larguras assimétricas se a transição for gradual. Log da renda pode expressar distâncias relativas, sujeito a suporte positivo. Para contas avaliar funções somente nos inteiros. Pouco sinal isolado limita a prioridade preditiva.
+- **Tempo.** Se o relógio for validado, distância circular d(t,c)=min(|t−c|,24−|t−c|) em [0,24) evita descontinuidade à meia-noite. Um perfil periódico proporcional a exp{κ[cos(2π(t−c)/24)−1]} teria pico unitário para κ positivo. É família possível, sem centro ou largura escolhidos. Duração no fluxo requer tempo linear, com caudas possivelmente distintas. Não inferir urgência, fraude ou fragilidade digital.
+- **Histórico e discrepância.** Eventos raros e prazo em dois níveis favorecem indicadores. Medidas de empréstimo relativas à renda só são admissíveis com unidade e período compatíveis. A razão observada pode refletir o denominador. Não a chamar de capacidade de pagamento. Não usar a discrepância para inferir desonestidade.
+
+**Decisão metodológica.** Solicitar a especialistas âncoras, zonas de transição e casos de fronteira sem acesso aos desfechos de teste. Como controle, estimar quantis e larguras robustas no treino interno, com análise de estabilidade por reamostragem. Quantis fornecem posição relativa, não validam significado. Restringir ordem, cobertura e suportes mínimos. Empates podem colapsar conjuntos. Comparar com discretização nos mesmos pontos e com bases suaves convencionais de dimensão semelhante. Em cada domínio examinar se o vetor de pertinências separa valores distintos. Platôs podem perder extremos, enquanto funções adjacentes lineares complementares podem codificar exatamente a posição no segmento. Se a soma das pertinências for constante, há colinearidade com o intercepto. Avaliar remoção de coluna redundante ou regularização. Uma transformação determinística de X não cria informação adicional sobre Y. Pode mudar o viés de aproximação de uma classe restrita.
+
+Para inferência futura, discutir mínimo versus produto para conjunção e máximo para agregação Mamdani. Avaliar centroide com cobertura e saída de reserva em caso de ativação nula. Em Sugeno comparar média ponderada de consequentes constantes e locais, controlando extrapolação. Nenhuma saída é probabilidade calibrada por construção. Registrar conflitos, cobertura, monotonicidade justificável e fidelidade das explicações. Uma grade com m termos por entrada e p entradas chega a m^p regras. Limitar interações, comparar módulos hierárquicos e poda interna. Congelar regras, formas e critérios somente após discussão humana.
+
+## Matriz individual
+
+**Decisão metodológica e evidência experimental.** Consultar [fichas](../DATA_DICTIONARY.md) para semântica e [método da exploração](EXPLORATORY_ANALYSIS.md) para as médias univariadas. Traço indica avaliação omitida. AUC próxima de 0,5 não exclui interações.

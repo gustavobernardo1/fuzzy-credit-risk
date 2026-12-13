@@ -1,0 +1,30 @@
+category,check,count,denominator,percent,detail
+codigos_nao_documentados,PAY_0_igual_-2,2185,24000,9.1042,Valor -2 ausente da documentação original UCI (associado empiricamente a inatividade/saldo zerado).
+codigos_nao_documentados,PAY_0_igual_0,11741,24000,48.9208,Valor 0 ausente da documentação original UCI (associado empiricamente a crédito rotativo adimplente).
+codigos_nao_documentados,PAY_2_igual_-2,3010,24000,12.5417,Valor -2 ausente da documentação original UCI (associado empiricamente a inatividade/saldo zerado).
+codigos_nao_documentados,PAY_2_igual_0,12535,24000,52.2292,Valor 0 ausente da documentação original UCI (associado empiricamente a crédito rotativo adimplente).
+codigos_nao_documentados,PAY_3_igual_-2,3238,24000,13.4917,Valor -2 ausente da documentação original UCI (associado empiricamente a inatividade/saldo zerado).
+codigos_nao_documentados,PAY_3_igual_0,12567,24000,52.3625,Valor 0 ausente da documentação original UCI (associado empiricamente a crédito rotativo adimplente).
+codigos_nao_documentados,PAY_4_igual_-2,3469,24000,14.4542,Valor -2 ausente da documentação original UCI (associado empiricamente a inatividade/saldo zerado).
+codigos_nao_documentados,PAY_4_igual_0,13155,24000,54.8125,Valor 0 ausente da documentação original UCI (associado empiricamente a crédito rotativo adimplente).
+codigos_nao_documentados,PAY_5_igual_-2,3641,24000,15.1708,Valor -2 ausente da documentação original UCI (associado empiricamente a inatividade/saldo zerado).
+codigos_nao_documentados,PAY_5_igual_0,13550,24000,56.4583,Valor 0 ausente da documentação original UCI (associado empiricamente a crédito rotativo adimplente).
+codigos_nao_documentados,PAY_6_igual_-2,3888,24000,16.2,Valor -2 ausente da documentação original UCI (associado empiricamente a inatividade/saldo zerado).
+codigos_nao_documentados,PAY_6_igual_0,13050,24000,54.375,Valor 0 ausente da documentação original UCI (associado empiricamente a crédito rotativo adimplente).
+codigos_nao_documentados,EDUCATION_em_0_5_6,266,24000,1.1083,"Contagens: 0=12, 5=218, 6=36 (documentação UCI prevê apenas 1-4)."
+codigos_nao_documentados,MARRIAGE_igual_0,42,24000,0.175,Código 0 não documentado na ficha oficial UCI (prevê apenas 1-3).
+plausibilidade_financeira,qualquer_BILL_AMT_negativo,1564,24000,6.5167,Fatura negativa (possível crédito em conta / pagamento excedente / estorno).
+plausibilidade_financeira,qualquer_PAY_AMT_negativo,0,24000,0.0,Pagamento negativo (esperado zero).
+plausibilidade_financeira,LIMIT_BAL_menor_ou_igual_zero,0,24000,0.0,Denominador nulo ou negativo para razão de utilização (esperado zero).
+plausibilidade_financeira,utilizacao_set2005_acima_100pct,1708,24000,7.1167,"BILL_AMT1 > LIMIT_BAL (overlimit/juros acumulados). Máximo=6.455, P99=1.242."
+plausibilidade_financeira,utilizacao_set2005_negativa,474,24000,1.975,BILL_AMT1 < 0. Mínimo=-0.620.
+consistencia_interna,PAY_0_igual_-2_com_BILL_AMT1_positivo,1474,2185,67.46,Fatura positiva apesar de status -2 ('sem consumo'); mostra que -2 não equivale estritamente a fatura zero.
+consistencia_interna,PAY_0_igual_-2_com_BILL_AMT1_zero,546,2185,24.9886,Status -2 com fatura exatamente zero em setembro/2005.
+consistencia_interna,PAY_0_atraso_com_BILL_AMT1_nao_positivo,1355,5515,24.5694,Casos com atraso >= 1 mês em set/2005 e BILL_AMT1 <= 0 (possível encargo/fechamento ou inconsistência de corte).
+coerencia_temporal,salto_atraso_maior_1_PAY_2_para_PAY_0,796,24000,3.3167,Aumento > 1 mês de atraso positivo entre meses consecutivos (PAY_2 -> PAY_0).
+coerencia_temporal,salto_atraso_maior_1_PAY_3_para_PAY_2,1228,24000,5.1167,Aumento > 1 mês de atraso positivo entre meses consecutivos (PAY_3 -> PAY_2).
+coerencia_temporal,salto_atraso_maior_1_PAY_4_para_PAY_3,1324,24000,5.5167,Aumento > 1 mês de atraso positivo entre meses consecutivos (PAY_4 -> PAY_3).
+coerencia_temporal,salto_atraso_maior_1_PAY_5_para_PAY_4,990,24000,4.125,Aumento > 1 mês de atraso positivo entre meses consecutivos (PAY_5 -> PAY_4).
+coerencia_temporal,salto_atraso_maior_1_PAY_6_para_PAY_5,681,24000,2.8375,Aumento > 1 mês de atraso positivo entre meses consecutivos (PAY_6 -> PAY_5).
+plausibilidade_financeira,inativo_total_6_meses,651,24000,2.7125,Todas as 6 faturas e 6 pagamentos iguais a zero (sem movimentação observada na janela abr-set/2005).
+derivadas_denominadores,soma_faturas_positivas_zero,783,24000,3.2625,Denominador nulo ao calcular razão pagamento_total / fatura_total nos 6 meses.

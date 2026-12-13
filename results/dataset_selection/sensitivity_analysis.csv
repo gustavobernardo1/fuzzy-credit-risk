@@ -1,0 +1,15 @@
+dataset_id,name,overall_gate,score_P1_equilibrado,score_P2_prioridade_fuzzy_semantica,score_P3_rigor_aberto_reprodutivel,score_P4_estatistica_escala_temporal,score_P5_merito_cientifico_sem_barreira_acesso,rank_P1_equilibrado,rank_P2_prioridade_fuzzy_semantica,rank_P3_rigor_aberto_reprodutivel,rank_P4_estatistica_escala_temporal,rank_P5_merito_cientifico_sem_barreira_acesso,rank_min,rank_max,rank_span
+fico_heloc,FICO HELOC (xML Challenge 2018),Finalista Condicional (Barreira de Acesso),4.214,4.475,4.205,4.31,4.53,2,1,2,3,1,1,3,2
+uci_default_credit_card,Default of Credit Card Clients (UCI 350),Aprovado (Finalista Auditada),4.429,4.325,4.44,4.375,4.3,1,2,1,2,3,1,3,2
+freddie_mac_sflld,Freddie Mac Single-Family Loan-Level (SFLLD),Candidata Condicional (Cadastro/Escala),4.071,4.26,4.115,4.39,4.46,3,3,3,1,2,1,3,2
+home_credit_default_risk,Home Credit Default Risk (Kaggle 2018),Candidata Condicional (Acesso/Escala/Alvo X-Y),3.821,4.055,3.765,3.995,4.15,4,4,4,4,4,4,4,0
+lending_club,Lending Club Loan Data (2007–2020),Candidata Condicional (Vazamento/Escala/Fonte),3.786,3.995,3.65,3.925,4.05,5,5,7,5,5,5,7,2
+bondora_p2p,Bondora Peer-to-Peer Lending (Europa),Candidata Condicional (Acesso/Censura),3.429,3.625,3.365,3.555,3.66,8,6,8,7,6,6,8,2
+sba_national,"SBA National Loan Dataset (Li et al., 2018)",Descartada para Núcleo PF (Domínio PJ / Sem Histórico),3.679,3.375,3.755,3.685,3.475,6,7,5,6,7,5,7,2
+give_me_some_credit,Give Me Some Credit (Kaggle 2011),Candidata Secundária (Anomalias/Acesso),3.25,3.32,3.215,3.325,3.315,9,8,9,8,8,8,9,1
+uci_south_german_credit,South German Credit (UCI 573),Aprovado com Restrições (Complementar Histórica),3.5,3.095,3.715,3.29,3.13,7,9,6,9,9,6,9,3
+bcb_scr_data,Banco Central do Brasil — SCR.data (Dados Abertos),Eliminada (Não é Microdado de Tomador),2.643,2.335,3.055,2.49,2.335,10,10,10,10,10,10,10,0
+credit_risk_kaggle_laotse,Credit Risk Dataset (Kaggle — Lao Tse),Eliminada (Sintética sem Procedência Científica),2.0,2.085,1.96,1.945,1.935,13,11,13,13,12,11,13,2
+pakdd_2010_brazil,PAKDD 2010 Credit Scoring (Brasil / Neurotech),Eliminada (Opacidade Semântica e Fonte Extinta),2.214,1.99,2.16,2.3,2.095,12,12,12,11,11,11,12,1
+nubank_2018,Nubank Data Challenge 2018 (Referência Etapa 1),Reprovada como Base Principal (Papel Metodológico/Auditoria),1.786,1.58,1.725,1.715,1.51,14,13,14,14,14,13,14,1
+uci_australian_credit,Statlog Australian Credit Approval (UCI 143),Eliminada (Zero Semântica Financeira),2.357,1.545,2.57,2.04,1.6,11,14,11,12,13,11,14,3

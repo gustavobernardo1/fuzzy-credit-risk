@@ -1,0 +1,130 @@
+# %% md
+# 2 · O que a floresta aprende com a mesma informação?
+
+Estude primeiro a floresta restrita a R e S. Ela é o controle do notebook 03. Depois, permita os 18 campos mensais da [UCI](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients). A diferença entre florestas inclui a mudança de representação. A logística mostra o que se consegue sem interações explícitas. Veja D15–D17 e o relatório 06.
+
+A reserva foi fixada antes desta aula. Usaremos somente as cinco validações externas da primeira repetição de C1. A função dobras verifica os hashes das posições. A estratificação conserva aproximadamente a proporção de eventos e não simula outro ano.
+# %% inicio
+# %% code
+curto = entradas(d)
+longo = d[PAY+BILL+PAID]
+print("Dimensões", curto.shape, longo.shape)
+print("R conta positivos anteriores. S guarda o código recente positivo ou zero sentinela.")
+print(curto.groupby("R").S.agg(["size","mean"]).round(3))
+for k,tr,va in dobras(y):
+    print("Dobra", k, "treino",len(tr),"validação",len(va),"eventos da validação",y[va].sum())
+# %% md
+## A floresta e a logística
+
+Em uma árvore, a impureza de Gini é $1-\sum_j p_j^2$. A divisão procura reduzir sua média ponderada. Cada árvore treina em amostra bootstrap do treino e considera um subconjunto aleatório de colunas em cada nó. A floresta faz a média das frações de positivos nas folhas. Folhas maiores suavizam estimativas e podem apagar subgrupos reais. Testamos só dois tamanhos. Com apenas dois atributos, os empates e a saturação de informação limitam a ordenação.
+
+Na logística $p=1/(1+\exp(-b-x^T\beta))$. Minimizamos perda logarítmica com penalidade L2 nos coeficientes. C menor regulariza mais. Uma unidade adicional em uma coordenada transformada multiplica as chances por $\exp(\beta_j)$ mantendo as demais fixas. Isso não atribui causalidade.
+
+Os seis códigos de estado viram indicadores separados para evitar impor uma distância a −2 e 0. Categoria nova gera zeros no bloco. Para a logística, o log com sinal comprime montantes extremos e conserva negativos e zeros. Padronizamos só esse bloco. A floresta usa valores monetários originais. Não há imputação, pesos de classe, seleção de colunas por Y ou oversampling.
+# %% code
+import warnings
+from sklearn.exceptions import ConvergenceWarning
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder, StandardScaler, FunctionTransformer
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import GridSearchCV, StratifiedKFold
+from sklearn import metrics as met
+warnings.simplefilter("error", ConvergenceWarning)
+
+def log_sinal(x):
+    return np.sign(x)*np.log1p(np.abs(x))
+
+def construir(nome, semente):
+    if nome == "Log18":
+        montantes = make_pipeline(FunctionTransformer(log_sinal), StandardScaler())
+        modelo = LogisticRegression(max_iter=1000, solver="lbfgs")
+        grade = {"modelo__C": PLAN["logistica_C"]}
+    else:
+        montantes = "passthrough"
+        modelo = RandomForestClassifier(n_estimators=PLAN["RF"]["n_estimators"],
+                  max_features="sqrt", random_state=semente, n_jobs=1)
+        grade = {"modelo__min_samples_leaf": PLAN["RF"]["min_samples_leaf"]}
+    preparo = "passthrough" if nome=="RF2" else ColumnTransformer([
+        ("estado",OneHotEncoder(handle_unknown="ignore",sparse_output=False),PAY),
+        ("dinheiro",montantes,BILL+PAID)])
+    return Pipeline([("preparo",preparo),("modelo",modelo)]), grade
+# %% md
+## Por que duas camadas de validação?
+
+Se escolhêssemos a melhor folha pela própria validação externa, aproveitaríamos flutuações que deveríamos medir. Dentro de cada treino externo, a busca separa três validações internas. O Pipeline reaprende categorias e escalas em cada treino interno. O melhor Brier médio (menor erro quadrático da probabilidade) vence. O scikit-learn maximiza seu negativo. refit refaz a alternativa escolhida no treino externo completo. Só então calculamos o escore dos casos retidos. Não há escolha pelo resultado externo.
+# %% code
+def ajustar(nome, X, tr, va, k):
+    seed = 20261212+k
+    estimador, grade = construir(nome,seed)
+    interno = StratifiedKFold(PLAN["internas"],shuffle=True,random_state=seed)
+    busca = GridSearchCV(estimador, grade, scoring="neg_brier_score", cv=interno,
+                         refit=True, n_jobs=1, error_score="raise")
+    busca.fit(X.iloc[tr],y[tr])
+    p = busca.predict_proba(X.iloc[va])[:,1]
+    for pars, perda in zip(busca.cv_results_["params"],-busca.cv_results_["mean_test_score"]):
+        ajustes.append(dict(modelo=nome,dobra=k,parametro=str(pars),brier_interno=perda,
+                            escolhido=pars==busca.best_params_))
+    return p
+# %% md
+## Avaliar um escore e uma decisão
+
+ROC-AUC compara os escores de um evento e um controle, dando meio crédito ao empate. AP soma a precisão de cada bloco vezes o ganho de recall. A prevalência ajuda a interpretar AP. Brier é a média de $(p-y)^2$ e mistura calibração e resolução.
+
+Em 0,5, o cenário de sala classifica como evento todo p ≥ 0,5. Precision é a fração de eventos nos sinalizados. Recall é a fração dos eventos encontrados. F1 é a média harmônica dos dois e ignora os verdadeiros negativos. Balanced accuracy dá pesos iguais a recall e especificidade. Precisão indefinida fica ausente. Sem custo de erros, 0,5 não é recomendação de concessão.
+# %% code
+def avaliar(nome,k,obs,p):
+    rotulo = p >= .5
+    vn,fp,fn,vp = met.confusion_matrix(obs,rotulo,labels=[0,1]).ravel()
+    return dict(modelo=nome,dobra=k,auc=met.roc_auc_score(obs,p),
+        ap=met.average_precision_score(obs,p),brier=met.brier_score_loss(obs,p),
+        ba=met.balanced_accuracy_score(obs,rotulo),
+        precision=met.precision_score(obs,rotulo,zero_division=np.nan),
+        recall=met.recall_score(obs,rotulo),f1=met.f1_score(obs,rotulo),
+        VN=vn,FP=fp,FN=fn,VP=vp)
+
+ajustes, linhas, previsoes = [], [], {}
+for nome,X in [("RF2",curto),("RF18",longo),("Log18",longo)]:
+    p = np.full(len(y),np.nan)
+    for k,tr,va in dobras(y):
+        assert np.isnan(p[va]).all()
+        p[va] = ajustar(nome,X,tr,va,k)
+        linhas.append(avaliar(nome,k,y[va],p[va]))
+    assert np.isfinite(p).all()
+    previsoes[nome] = p  # apenas na memória
+    print(nome, "concluído")
+# %% code
+resultados = pd.DataFrame(linhas)
+metricas = ["auc","ap","brier","ba","precision","recall","f1"]
+resumo = resultados.groupby("modelo")[metricas].mean()
+matrizes = resultados.groupby("modelo")[["VN","FP","FN","VP"]].sum()
+resultados.to_csv(OUT/"dobras_ml.csv",index=False)
+pd.DataFrame(ajustes).to_csv(OUT/"ajustes.csv",index=False)
+resumo.join(matrizes).to_csv(OUT/"resumo_ml.csv")
+print("Médias de validação externa")
+print(resumo.round(5))
+print("Contagens somadas. Linhas reais 0 e 1, colunas preditas 0 e 1")
+print(matrizes)
+print(pd.DataFrame(ajustes).query("escolhido").groupby(["modelo","parametro"]).size())
+# %% md
+## Reconstruir as curvas
+
+Cada ponto varia o limiar de classificação. Na ROC o custo visual está no eixo das falsas detecções entre negativos. Em precisão–recall, observe quanto a precisão cede para alcançar mais eventos. As curvas agrupam todas as previsões externas, logo comparam também escores de ajustes diferentes. A tabela principal faz médias por dobra.
+# %% code
+fig, (a,b) = plt.subplots(1,2,figsize=(10,4),layout="constrained")
+for nome,p in previsoes.items():
+    fpr,tpr,_ = met.roc_curve(y,p)
+    prec,rec,_ = met.precision_recall_curve(y,p)
+    a.plot(fpr,tpr,label=nome)
+    b.step(rec,prec,where="post",label=nome)
+a.plot([0,1],[0,1],"--",color="gray")
+b.axhline(y.mean(),ls="--",color="gray")
+a.set(title="ROC",xlabel="1 − especificidade",ylabel="Sensibilidade")
+b.set(title="Precisão e cobertura",xlabel="Recall",ylabel="Precisão")
+for ax in (a,b):
+    ax.set(xlim=(0,1),ylim=(0,1.02))
+    ax.legend()
+mostrar(fig,"curvas")
+# %% md
+**Conferência.** Some FN e VP em cada linha. Deve recuperar todos os eventos uma vez. Explique por que duas curvas parecidas podem gerar matrizes distintas a 0,5. Consulte o caderno 03 para a comparação pareada. XGBoost não estava instalado na rodada registrada.

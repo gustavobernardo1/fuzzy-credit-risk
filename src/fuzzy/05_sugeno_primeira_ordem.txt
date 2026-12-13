@@ -1,0 +1,108 @@
+# %% md
+# 5 · Sugeno de primeira ordem: consequentes afins por mínimos quadrados
+
+Mantemos as entradas R e S, os trapézios, os quatro antecedentes e o mínimo do caderno 03. Cada regra passa a ter consequente afim
+
+$$f_i(R,S)=p_iR+q_iS+r_i,\qquad y=\sum_i \bar w_i f_i,\qquad \bar w_i=\frac{w_i}{\sum_k w_k}.$$
+
+Com os antecedentes fixos, $\bar w_i$ não depende dos coeficientes. Logo y é linear em $\theta=(p_1,q_1,r_1,\dots,p_4,q_4,r_4)$. Para N casos, a linha n da matriz $\Phi$ é $(\bar w_{n1}R_n,\bar w_{n1}S_n,\bar w_{n1},\dots,\bar w_{n4})$ e
+
+$$\hat\theta=\arg\min_\theta\|\Phi\theta-t\|^2 .$$
+
+A solução é única quando $\Phi$ tem posto 12. Caso contrário, `lstsq` devolve a de norma mínima e o código avisa. Veja [Takagi e Sugeno (1985)](https://doi.org/10.1109/TSMC.1985.6313399). Aqui $(p_i,q_i,r_i)$ correspondem a $(a_i,b_i,c_i)$. A saída é um índice sem calibração probabilística. O código está em [sugeno.py](../../src/fuzzy/sugeno.py).
+# %% code
+from pathlib import Path
+import os, sys
+raiz = next(p for p in (Path.cwd(), *Path.cwd().parents) if (p/"experiments/stage04/complemento_plano.json").exists())
+os.chdir(raiz)
+if str(raiz) not in sys.path:
+    sys.path.insert(0, str(raiz))
+sys.dont_write_bytecode = True
+os.environ["MPLCONFIGDIR"] = str(raiz/".cache/mpl")
+import copy
+import numpy as np
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from src.fuzzy import sugeno as sg
+from src.fuzzy.figuras import mapa, exibir
+from src.fuzzy.executar import OUT, verificar
+verificar()
+plt.rcParams.update({"axes.spines.top":False, "axes.spines.right":False,
+                     "figure.facecolor":"white", "axes.titleweight":"bold"})
+# Edições interativas têm saídas separadas das do executor de referência.
+if "_png" not in globals():
+    OUT = raiz/".cache/estudo_fuzzy"
+    OUT.mkdir(parents=True, exist_ok=True)
+def mostrar(fig, nome):
+    exibir(fig, OUT / (nome + ".png"), globals().get("_png"))
+termos = copy.deepcopy(sg.TERMOS)
+regras = list(sg.REGRAS)
+conjuncao = np.minimum
+G = sg.grade()
+nomes = [f"{a}·{b}" for (a, b), _ in regras]
+# %% md
+## Verificação 1 · recuperar coeficientes conhecidos
+
+Geramos alvos nos 60 pares inteiros com coeficientes sorteados e conhecidos. Se a montagem de $\Phi$ estiver correta e o posto for 12, os mínimos quadrados devem devolver os mesmos coeficientes até o arredondamento.
+# %% code
+rng = np.random.default_rng(20261212)
+theta_verdadeiro = rng.normal(size=(len(regras), 3)).round(2)
+alvo = sg.sugeno1(G, theta_verdadeiro, termos, regras, conjuncao)
+theta_rec, posto = sg.estimar_afim(G, alvo, termos, regras, conjuncao)
+print("Posto", posto, "de", theta_rec.size, "colunas. Maior erro nos coeficientes", np.abs(theta_rec - theta_verdadeiro).max())
+print(pd.DataFrame(np.hstack([theta_verdadeiro, theta_rec.round(10)]), index=nomes,
+                   columns=["p","q","r","p_est","q_est","r_est"]))
+# %% md
+## Exemplo de treino · aproximar a superfície do Mamdani
+
+Usamos como alvo sintético o alerta Mamdani dos 60 pares (caderno 03), com o mesmo peso por par. O RMSE mede o erro de aproximação na própria grade, sem usar Y. O Sugeno de ordem zero do caderno 04 é o caso particular $p_i=q_i=0$, $r_i=z_i$. Como esse ponto pertence ao espaço de busca e o critério é o mesmo, o erro quadrático do ajuste afim nunca pode superar o da ordem zero nestes 60 pares. O teste abaixo admite uma pequena tolerância de arredondamento.
+# %% code
+grade = pd.read_csv("results/stage04/grade.csv")
+np.testing.assert_array_equal(grade[["R","S"]], G)
+mamdani = grade.alerta.to_numpy()
+theta, posto = sg.estimar_afim(G, mamdani, termos, regras, conjuncao)
+y1 = sg.sugeno1(G, theta, termos, regras, conjuncao)
+y0 = sg.sugeno0(G, termos, regras, conjuncao=conjuncao)
+rmse = lambda a, b: float(np.sqrt(np.mean((a - b) ** 2)))
+print("Posto", posto, "| RMSE frente ao Mamdani: ordem zero", round(rmse(y0, mamdani), 6),
+      "| primeira ordem", round(rmse(y1, mamdani), 6))
+assert rmse(y1, mamdani) <= rmse(y0, mamdani) + 1e-12
+coef = pd.DataFrame(theta, index=nomes, columns=["p","q","r"])
+coef.to_csv(OUT/"sugeno1_coeficientes_mamdani.csv")
+print(coef.round(4))
+pd.DataFrame(G.astype(int), columns=["R","S"]).assign(mamdani=mamdani, sugeno0=y0, sugeno1=y1).to_csv(
+    OUT/"grade_sugeno1.csv", index=False)
+fig, axes = plt.subplots(1, 3, figsize=(14, 3.6), layout="constrained")
+mapa(axes[0], mamdani, "Alvo: Mamdani", vmin=1, vmax=5)
+mapa(axes[1], y1, "Sugeno primeira ordem", vmin=1, vmax=5)
+mapa(axes[2], y1 - mamdani, "Resíduo", cmap="coolwarm", vmin=-.3, vmax=.3)
+mostrar(fig, "sugeno1_mamdani")
+# %% md
+## Inferência passo a passo
+
+Com os coeficientes ajustados, os casos A (R=1, S=1) e B (R=3, S=0). Cada regra calcula seu plano $f_i$. A saída é a média dos planos ponderada pelas ativações normalizadas.
+# %% code
+casos = pd.DataFrame({"R":[1,3], "S":[1,0]}, index=["A","B"])
+det = sg.sugeno1(casos, theta, termos, regras, conjuncao, detalhar=True)
+for k, nome in enumerate(casos.index):
+    passo = pd.DataFrame({"w":det["W"][k], "w_norm":det["Wn"][k], "f_i":det["f"][k],
+                          "w_norm·f_i":det["Wn"][k]*det["f"][k]}, index=nomes)
+    print(f"Caso {nome}", dict(casos.loc[nome]), f"→ y = {det['y'][k]:.6f}")
+    print(passo.round(6), "\n")
+# %% md
+**Cautelas.** Um plano $f_i$ só importa onde a regra i está ativa. Fora desse suporte, os coeficientes não descrevem nada e não devem ser lidos como efeito de R ou S. Regras com pouca ativação nos dados ficam mal determinadas. A saída pode sair do intervalo [1, 5] dos consequentes originais, porque um plano extrapola. Ganha-se flexibilidade e perde-se o rótulo linguístico do consequente.
+# %% md
+## Quando os coeficientes deixam de ser únicos
+
+Com S fixo em zero, as colunas de inclinação em S desaparecem e as duas regras de sinal forte ficam inativas. O posto revela a perda de informação. Os coeficientes de norma mínima não identificam o comportamento fora desse recorte.
+# %% code
+import warnings
+recorte = G[:, 1] == 0
+with warnings.catch_warnings(record=True) as avisos:
+    warnings.simplefilter("always")
+    parcial, posto_parcial = sg.estimar_afim(G[recorte], mamdani[recorte], termos, regras, conjuncao)
+print("Posto no recorte", posto_parcial, "de", parcial.size)
+for aviso in avisos:
+    print(aviso.message)

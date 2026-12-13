@@ -1,0 +1,92 @@
+{
+  "stage": "02",
+  "acquired_utc": "2026-12-12T20:44:38Z",
+  "datasets": {
+    "uci_default_credit_card": {
+      "name": "Default of Credit Card Clients (UCI ID 350)",
+      "doi": "10.24432/C55S3H",
+      "license": "CC BY 4.0",
+      "origin_paper": "Yeh, I.-C., & Lien, C.-H. (2009). Expert Systems with Applications, 36(2), 2473-2480. DOI: 10.1016/j.eswa.2007.12.020",
+      "repository_url": "https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients",
+      "files": {
+        "default_of_credit_card_clients.csv": {
+          "url": "https://archive.ics.uci.edu/static/public/350/data.csv",
+          "path": "data/raw/stage02_candidates/uci_default_credit_card/default_of_credit_card_clients.csv",
+          "bytes": 2897080,
+          "sha256": "45bcf4df62ff2e237a74eb155cabfb4bbbc171219a0637daef44fdad07503dd0"
+        },
+        "default_of_credit_card_clients.zip": {
+          "url": "https://archive.ics.uci.edu/static/public/350/default+of+credit+card+clients.zip",
+          "path": "data/raw/stage02_candidates/uci_default_credit_card/default_of_credit_card_clients.zip",
+          "bytes": 5539494,
+          "sha256": "56c885f84457f6680f8438f02bfcdac9579323d8a94465ee5f26e32baa727602",
+          "extracted": {
+            "default of credit card clients.xls": {
+              "path": "data/raw/stage02_candidates/uci_default_credit_card/extracted/default of credit card clients.xls",
+              "bytes": 5539328,
+              "sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933"
+            }
+          }
+        }
+      }
+    },
+    "uci_south_german_credit": {
+      "name": "South German Credit (UCI ID 573)",
+      "doi": "10.24432/C5QG88",
+      "license": "CC BY 4.0",
+      "origin_paper": "Grömping, U. (2019). South German Credit Data: Correcting a Widely Used Data Set. Report 4/2019, Beuth University of Applied Sciences Berlin.",
+      "repository_url": "https://archive.ics.uci.edu/dataset/573/south+german+credit+update",
+      "files": {
+        "south_german_credit_update.zip": {
+          "url": "https://archive.ics.uci.edu/static/public/573/south+german+credit+update.zip",
+          "path": "data/raw/stage02_candidates/uci_south_german_credit/south_german_credit_update.zip",
+          "bytes": 13130,
+          "sha256": "0b40d40eb7321693d559e247a556f88a6cc8df8489c3cb2ae084db7592584551",
+          "extracted": {
+            "codetable.txt": {
+              "path": "data/raw/stage02_candidates/uci_south_german_credit/extracted/codetable.txt",
+              "bytes": 3154,
+              "sha256": "0040e7a173a06d1167447b2bbc4315ee1380fa3c25db321b9fd7d97ada0721bf"
+            },
+            "read_SouthGermanCredit.R": {
+              "path": "data/raw/stage02_candidates/uci_south_german_credit/extracted/read_SouthGermanCredit.R",
+              "bytes": 7550,
+              "sha256": "92340012c6387dcc0fea9dcf47e2cc9659cda93c21bd688f3f694f0f0229ed68"
+            },
+            "SouthGermanCredit.asc": {
+              "path": "data/raw/stage02_candidates/uci_south_german_credit/extracted/SouthGermanCredit.asc",
+              "bytes": 47940,
+              "sha256": "5f363343f356ca38a0236baab849e472846399b2176ccc5bd686483dd8a7562f"
+            }
+          }
+        }
+      }
+    }
+  },
+  "access_impediments": {
+    "fico_heloc": {
+      "name": "FICO HELOC — Explainable Machine Learning Challenge (2018)",
+      "official_url": "https://community.fico.com/s/explainable-machine-learning-challenge",
+      "status": "impedido_acesso_oficial",
+      "reason": "A página oficial do desafio na FICO Community redireciona com HTTP 301 para comunicado de imprensa genérico; a distribuição original exigia cadastro e aceite explícito de Data Usage Agreement (DUA) sem licença de redistribuição aberta confirmada. Conforme política metodológica do projeto, não foram utilizados espelhos de terceiros para contornar o DUA."
+    },
+    "home_credit_default_risk": {
+      "name": "Home Credit Default Risk (Kaggle, 2018)",
+      "official_url": "https://www.kaggle.com/competitions/home-credit-default-risk/data",
+      "status": "impedido_acesso_e_escala",
+      "reason": "Exige autenticação Kaggle e aceite explícito das regras da competição; além disso, o pacote completo soma ~2,6 GB descomprimidos em 7 tabelas relacionais, excedendo a restrição de parcimônia de armazenamento desta etapa de triagem."
+    },
+    "give_me_some_credit": {
+      "name": "Give Me Some Credit (Kaggle, 2011)",
+      "official_url": "https://www.kaggle.com/competitions/GiveMeSomeCredit/data",
+      "status": "impedido_acesso_oficial",
+      "reason": "Exige autenticação Kaggle e aceite explícito das regras da competição."
+    },
+    "bondora_p2p": {
+      "name": "Bondora Peer-to-Peer Lending Public Reports",
+      "official_url": "https://www.bondora.com/marketing/media/LoanData.zip",
+      "status": "impedido_http_403",
+      "reason": "Endpoint público oficial redireciona (302) para files.bondora.com e retorna HTTP 403 Forbidden."
+    }
+  }
+}

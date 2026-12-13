@@ -1,0 +1,98 @@
+# %% md
+# 1 · Como ler seis meses de cartão
+
+**Pergunta.** Que medida conhecemos de fato quando observamos uma fatura ou um código? A [ficha UCI 350](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients) define os meses de X6–X23. Em cada bloco, setembro aparece primeiro. PAY_0 precede PAY_2. Não existe um mês ausente entre eles.
+
+A função development confere SHA-256, lê somente as posições de desenvolvimento e remove a chave após testar unicidade. O código de acesso está em src/stage04/base.py. Estas tabelas descrevem o desenvolvimento inteiro. Seus quantis e taxas não alimentam os classificadores.
+# %% inicio
+# %% md
+## Quantidades e códigos
+
+Leia o P99 junto com o máximo. Um extremo merece investigação. A regra das cercas de Tukey sinaliza distância dos quartis e não determina exclusão. Para categorias usamos contagens, sem média do número que as codifica.
+# %% code
+quant = ["LIMIT_BAL", "AGE"] + BILL + PAID
+cat = ["SEX", "EDUCATION", "MARRIAGE"] + PAY
+perfil = d[quant].describe(percentiles=[.01,.25,.5,.75,.99]).T
+iqr = perfil["75%"] - perfil["25%"]
+perfil["abaixo"] = (d[quant] < perfil["25%"] - 1.5*iqr).sum()
+perfil["acima"] = (d[quant] > perfil["75%"] + 1.5*iqr).sum()
+perfil["zeros"] = (d[quant] == 0).sum()
+perfil["negativos"] = (d[quant] < 0).sum()
+perfil["ausentes"] = d[quant].isna().sum()
+perfil.to_csv(OUT/"perfil.csv")
+print(perfil[["min","25%","50%","75%","99%","max","zeros","negativos"]].round(1).to_string())
+print("NA em todo o desenvolvimento", d.isna().sum().sum())
+# %% md
+## Como ler uma taxa
+
+O denominador é o número do grupo. Para proteger agregados pequenos, reunimos os códigos 4 ou superiores somente na tabela de taxas. As contagens marginais completas ficam separadas. Quartis com empates podem formar menos de quatro intervalos. O intervalo de Wilson pontual resume a imprecisão binomial sob independência, sem corrigir as muitas inspeções.
+# %% code
+def taxas(nome, grupos):
+    tab = d.groupby(grupos, observed=True).Y.agg(n="size", eventos="sum", taxa="mean")
+    p, n, z = tab.taxa, tab.n, 1.96
+    centro = (p + z*z/(2*n))/(1+z*z/n)
+    margem = z*np.sqrt(p*(1-p)/n + z*z/(4*n*n))/(1+z*z/n)
+    tab["inf"], tab["sup"] = centro-margem, centro+margem
+    tab.index = tab.index.astype(str)
+    return tab.rename_axis("grupo").reset_index().assign(variavel=nome)
+
+frequencias = pd.concat([d[c].value_counts().sort_index().rename_axis("codigo")
+                         .reset_index(name="n").assign(variavel=c) for c in cat])
+frequencias.to_csv(OUT/"frequencias.csv",index=False)
+grupos = {c:d[c] for c in cat}
+for c in PAY:
+    grupos[c] = d[c].clip(upper=4).astype(str).replace("4","4+")
+for c in quant:
+    grupos[c] = pd.qcut(d[c],4,duplicates="drop")
+rs = entradas(d)
+grupos["R"] = rs.R
+grupos["S"] = rs.S.clip(upper=4).astype(str).replace("4","4+")
+grupos["positivos6"] = (d[PAY]>0).sum(axis=1)
+grupos["razao_set"] = pd.cut(d.BILL_AMT1/d.LIMIT_BAL, [-np.inf,-1e-12,0,1,np.inf],
+                              labels=["negativa","zero","(0,1]",">1"])
+tabela = pd.concat([taxas(c,g) for c,g in grupos.items()],ignore_index=True)
+tabela.to_csv(OUT/"taxas.csv",index=False)
+print(tabela[tabela.variavel.isin(["PAY_0","R","razao_set"])].round(4).to_string(index=False))
+# %% md
+## Testar uma explicação
+
+Se −2 significasse necessariamente fatura nula, o primeiro contador abaixo seria zero. Uma contradição derruba essa equivalência, mas não identifica a semântica verdadeira. Nem seis faturas e pagamentos zerados provam encerramento da conta. O limite entra apenas na descrição.
+# %% code
+zero = (d[BILL+PAID] == 0).all(axis=1)
+print("−2 e fatura positiva", ((d.PAY_0 == -2) & (d.BILL_AMT1 > 0)).sum())
+print("Seis meses com ambos os montantes zerados", zero.sum(), "eventos", y[zero].sum())
+print("Alguma fatura negativa", (d[BILL]<0).any(axis=1).sum())
+print("Perfis excedentes nos 18 campos", d[PAY+BILL+PAID].duplicated().sum())
+print("Soma das partes positivas das faturas igual a zero", (d[BILL].clip(lower=0).sum(axis=1)==0).sum())
+# %% md
+## Persistência, redundância e sinal
+
+Spearman é a correlação de Pearson dos postos médios. Mede associação monotônica. Para estados com semântica incompleta usamos só o indicador de código positivo. Para cada categoria demográfica, registramos também a mediana de idade e do limite do grupo. Descrição de composição não autoriza decisão por grupo.
+# %% code
+postos = pd.concat([d[quant], (d[PAY]>0).astype(int).add_suffix("_pos"), rs, d.Y],axis=1).corr(method="spearman")
+postos.to_csv(OUT/"postos.csv")
+composicao = pd.concat([d.groupby(c)[["AGE","LIMIT_BAL"]].median().rename_axis("codigo")
+                        .reset_index().assign(variavel=c) for c in cat[:3]])
+composicao.to_csv(OUT/"composicao.csv",index=False)
+print(postos.loc[BILL+PAID,["BILL_AMT1","PAY_AMT1","Y"]].round(3))
+fig, axes = plt.subplots(1,2,figsize=(10,3.7),layout="constrained")
+for ax,c,titulo in zip(axes,["PAY_0","R"],["Estado em setembro","Meses com código positivo • abr–ago"]):
+    t = tabela[tabela.variavel==c]
+    ax.bar(t.grupo,100*t.taxa,color=["#bd6125" if g in ("-2","0") and c=="PAY_0" else "#166c77" for g in t.grupo])
+    ax.errorbar(t.grupo,100*t.taxa,yerr=100*np.array([t.taxa-t.inf,t.sup-t.taxa]),fmt="none",color="#19334b",capsize=3)
+    ax.axhline(100*y.mean(),ls="--",color="#495970")
+    ax.set(title=titulo,ylabel="Y = 1 (%)",ylim=(0,100))
+mostrar(fig,"taxas")
+# %% code
+fig,axes = plt.subplots(1,2,figsize=(10,4.2),layout="constrained")
+for ax,cols,t in zip(axes,[BILL,PAID],["Faturas","Pagamentos"]):
+    m = postos.loc[cols,cols].to_numpy()
+    im = ax.imshow(m,vmin=0,vmax=1,cmap="GnBu")
+    for i,j in np.ndindex(m.shape):
+        ax.text(j,i,f"{m[i,j]:.2f}",ha="center",va="center",color="white" if m[i,j]>.68 else "#12354c")
+    meses = ["set","ago","jul","jun","mai","abr"]
+    ax.set(xticks=range(6),yticks=range(6),xticklabels=meses,yticklabels=meses,title=t+" • Spearman")
+fig.colorbar(im,ax=axes,shrink=.75)
+mostrar(fig,"postos")
+# %% md
+**Exercício.** Compare setembro e agosto em cada mapa. Existe persistência suficiente para suspeitar de redundância? Que informação temporal se perderia se substituíssemos os seis meses por uma soma? Consulte o relatório 03 para confrontar sua leitura.

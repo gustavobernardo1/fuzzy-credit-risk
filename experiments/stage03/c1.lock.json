@@ -1,0 +1,23 @@
+{
+  "ciclo": "c1",
+  "data": "2026-12-12T19:06:20.817672-03:00",
+  "git_base": "05de93bffe2b35437368a7c45211a4a08d0052f5",
+  "sha256": {
+    "experiments/stage03/c1.json": "b1b20427c876a94ee8c8ff354cf24958ab94258856f58b639d1f79c9d212fd18",
+    "src/stage03/protocol.py": "9bb12a84f678533072a23d3962eb80c03a45bba8095147bb0b4d03770d56c171",
+    "src/stage03/models.py": "21607b2d373dd6cd6e74d459e2ad7e2d66934bcbe17a363e9a0df34722c45ce5",
+    "src/stage03/metrics.py": "63b86066da477c9702e1abf4c37ea8fd11a0fde141c74e90c5b317dafd0887ab",
+    "src/stage03/c1.py": "2bfcd2b8ea3b823646a1cddec596538913f6db7cb04d274ab2767de075687fa6",
+    "scripts/local.ps1": "663493ef7b28ae0342950ba28b88ed7de9d1bfd980560de453a7f87c95a98b60",
+    "requirements.txt": "59572e4b7de7d1ca6213fcfb5d2a9562101efe00360aa3ba51b576d0dd93382d",
+    "data/metadata/stage02_sources.json": "469286b96ecb5f283ca628d92f4af3153fb4ae028c996dba167e806bbeee5fc7",
+    "data/metadata/stage02_splits.json": "a1bdfc2db2f5da4c29a7aa9c2009e9d072754182ff815df2bf873ee18bca3442"
+  },
+  "versoes": {
+    "python": "3.12.4",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.7.2"
+  }
+}

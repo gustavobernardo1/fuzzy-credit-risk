@@ -1,0 +1,10 @@
+{
+  "id": "c3b",
+  "data_local": "2026-12-12",
+  "origem": "D14. Repetição de C3 após falha, mesmos controles, hashes, partições e critérios de c3.json. c3b.lock.json e vínculos abaixo.",
+  "fonte_c3": "da33195f6378a0d74b10ade22d3ef4736b97bf0d02cb92b47eac87e0836f025d",
+  "lock_c3": "54ba0fefd185f7b795e299bbd717f6cf439993f54ba245710a8de85f1baeeb03",
+  "solver": "newton-cholesky",
+  "limite_gradiente": 1e-8,
+  "orcamento": "30 ajustes diagnósticos LBFGS SR e SR_spline, registrar divergências descritivas sem publicar suas métricas. 90 avaliações C3b com Newton exceto FF e RP de referência. Matriz deve coincidir até 1e-12. Mesma tolerância 1e-6 de previsão em SR, 1e-10 em Brier de FF/RP. Registrar norma infinito do gradiente da perda média penalizada."
+}

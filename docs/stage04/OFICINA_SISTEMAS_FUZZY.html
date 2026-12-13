@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oficina Comparativa • Mamdani, Sugeno e ANFIS (UCI 350)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:14px;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#172e41;background:#fbfdfe}
+main{max-width:960px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:16px;margin:0 0 6px;letter-spacing:-.01em}
+p{margin:4px 0 10px}
+.obs{font-size:12.5px;color:#546678}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin-top:12px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;margin-top:12px}
+.box{background:#f3f7fa;border:1px solid #d3dee6;border-radius:10px;padding:13px}
+.card{background:#fff;border:1px solid #d3dee6;border-radius:8px;padding:11px}
+.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+label{flex:1;min-width:140px;font-size:13px}
+input[type=range]{display:block;width:100%;margin:6px 0 2px;accent-color:#167477}
+select,input[type=number]{padding:4px 7px;border:1px solid #b3c5cf;border-radius:5px;font:inherit;background:#fff;width:100%;margin-top:4px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+button{cursor:pointer;padding:4px 9px;border:1px solid #a4bdc5;border-radius:6px;background:#fff;color:inherit;font:inherit;font-size:12.5px}
+button:hover{background:#e7f0f3}
+.val{font-size:19px;font-weight:700;color:#167477;font-variant-numeric:tabular-nums}
+.val.blue{color:#3556a8}.val.amber{color:#9d4d16}.val.plum{color:#6d3b7e}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;margin-top:6px}
+th,td{text-align:right;padding:4px 6px;border-bottom:1px solid #dde6ec}
+th:first-child,td:first-child{text-align:left}
+svg{height:118px;width:100%;display:block;overflow:visible;margin-top:6px}
+.warn{color:#9d3516;font-weight:600;font-size:12px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#e8eff4;padding:1px 4px;border-radius:3px}
+</style>
+<main>
+<h1>Oficina Local de Sistemas de Inferência Fuzzy · Entradas R e S</h1>
+<p class="obs">Execução 100% local (sem rede), reproduzindo as equações dos cadernos 03 (Mamdani), 04 (Sugeno ordem zero), 05 (Sugeno 1ª ordem ajustado à grade) e 06 (ANFIS após 5 épocas híbridas). Nenhum escore abaixo representa probabilidade calibrada de inadimplência.</p>
+
+<section class="box">
+<div class="controls">
+  <label>Recorrência abr–ago <code>R</code> ∈ {0..5}: <b id="nr">1</b>
+    <input id="r" type="range" min="0" max="5" step="1" value="1">
+  </label>
+  <label>Sinal positivo em set. <code>S</code> ∈ {0..9}: <b id="ns">1</b>
+    <input id="s" type="range" min="0" max="9" step="1" value="1">
+  </label>
+  <label>Conjunção (Mamdani e Sugeno 0)
+    <select id="op">
+      <option value="min">Mínimo: min(a, b)</option>
+      <option value="prod">Produto algébrico: a · b</option>
+    </select>
+  </label>
+</div>
+<div class="controls" style="margin-top:8px">
+  <label>Sugeno 0 · constante <code>baixo</code><input id="zb" type="number" step="0.25" value="1"></label>
+  <label>Sugeno 0 · constante <code>médio</code><input id="zm" type="number" step="0.25" value="3"></label>
+  <label>Sugeno 0 · constante <code>alto</code><input id="za" type="number" step="0.25" value="5"></label>
+</div>
+<div class="btns">
+  <button id="ca">Caso A (R=1, S=1)</button>
+  <button id="cb">Caso B (R=3, S=0)</button>
+  <button id="cc">Caso C (R=4, S=1)</button>
+  <button id="cd">Saturação / Extrapolação (R=0, S=2)</button>
+  <button id="reset">Restaurar padrão (D16/D18)</button>
+</div>
+<p class="obs" id="mu_info"></p>
+</section>
+
+<div class="grid4">
+  <div class="card">
+    <h2>Mamdani (caderno 03)</h2>
+    <div class="val blue" id="out_m"></div>
+    <div class="obs" id="det_m"></div>
+  </div>
+  <div class="card">
+    <h2>Sugeno ordem 0 (caderno 04)</h2>
+    <div class="val" id="out_s0"></div>
+    <div class="obs" id="det_s0"></div>
+  </div>
+  <div class="card">
+    <h2>Sugeno 1ª ordem (caderno 05)</h2>
+    <div class="val amber" id="out_s1"></div>
+    <div class="obs" id="det_s1"></div>
+  </div>
+  <div class="card">
+    <h2>ANFIS época 5 (caderno 06)</h2>
+    <div class="val plum" id="out_an"></div>
+    <div class="obs" id="det_an"></div>
+  </div>
+</div>
+
+<div class="grid2">
+  <section class="box">
+    <h2>Geometria do Mamdani: truncamento, união max e centroide</h2>
+    <svg viewBox="0 0 530 118" role="img" aria-label="Triângulos consequentes truncados e centroide">
+      <g fill="none" stroke="currentColor" opacity=".3"><path d="M13 88L97 10L181 88L265 10L349 88L433 10L517 88Z"/></g>
+      <path id="area" fill="#167477" opacity=".52"/>
+      <path id="centro_m" stroke="#3556a8" stroke-width="3" stroke-dasharray="5 3"/>
+      <path id="centro_s0" stroke="#167477" stroke-width="2.2"/>
+      <g fill="currentColor" text-anchor="middle" font-size="13">
+        <text x="97" y="108">Baixo · 1</text>
+        <text x="265" y="108">Médio · 3</text>
+        <text x="433" y="108">Alto · 5</text>
+      </g>
+    </svg>
+    <p class="obs">Linha tracejada azul: centroide Mamdani. Linha contínua verde: média ponderada Sugeno 0 (exibida em [0, 6]).</p>
+  </section>
+
+  <section class="box">
+    <h2>Ativações e planos locais por regra</h2>
+    <p class="obs">Sugeno 1 usa trapézios + mínimo e planos MQO fixos do caderno 05. ANFIS usa sigmoides finais + produto do caderno 06.</p>
+    <table>
+      <thead>
+        <tr><th>Regra</th><th>w (S0)</th><th>w̄ (S0)</th><th>f_i (S1)</th><th>w̄_ANFIS</th><th>w̄·f_i (ANFIS)</th></tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </section>
+</div>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const fmt = (x, d=4) => x.toFixed(d).replace('.', ',');
+const NOMES = ['1 · pouca ∧ fraco (baixo)', '2 · pouca ∧ forte (alto)', '3 · muita ∧ fraco (médio)', '4 · muita ∧ forte (alto)'];
+
+// Coeficientes auditados de results/stage04_complemento/sugeno1_coeficientes_mamdani.csv
+const THETA_S1 = [
+  [-0.16235460475125374, -0.5821154747197952, 1.1607280037555499],
+  [-0.027112507413905446, 5.273559366969494e-16, 5.013272818649443],
+  [0.03152911395340752, -0.24662766444097237, 2.8885578794490487],
+  [-0.0028770425758227747, -3.0531133177191805e-16, 5.0201606440311295]
+];
+
+// Parâmetros finais auditados de anfis_premissas_mamdani.json e anfis_coeficientes_mamdani.csv
+const PREM_AN = {
+  Rp: [-1.0101743243845638, 2.0112357559766707],
+  Rm: [0.9763120235666713, 1.998969815432545],
+  Sf: [-2.329920187588419, 0.7490162051757059],
+  SF: [2.033031830343672, 1.2749800005232008]
+};
+const THETA_AN = [
+  [0.12185420413184482, -0.29875398225481065, 0.6484858021577793],
+  [-0.029288638338196893, -0.024869517817597567, 5.185601989102884],
+  [0.20694146474350184, -0.1565113030139833, 2.0318022792177097],
+  [-0.004001472212381563, -0.011301140999260245, 5.114199865846104]
+];
+
+const sig = (x, a, c) => 1 / (1 + Math.exp(-a * (x - c)));
+
+function atualizar() {
+  const r = +el('r').value, s = +el('s').value;
+  const op = el('op').value;
+  const zb = parseFloat(el('zb').value) || 0, zm = parseFloat(el('zm').value) || 0, za = parseFloat(el('za').value) || 0;
+  el('nr').textContent = r; el('ns').textContent = s;
+
+  const u = Math.min(1, r / 4), v = Math.min(1, s / 2);
+  const pouca = 1 - u, muita = u, fraco = 1 - v, forte = v;
+  const conj = op === 'prod' ? (a, b) => a * b : Math.min;
+
+  const w = [conj(pouca, fraco), conj(pouca, forte), conj(muita, fraco), conj(muita, forte)];
+  const sw = w.reduce((a, b) => a + b, 0);
+  const wn = w.map(x => x / sw);
+
+  // Mamdani (centros fixos 1, 3, 5 nos triângulos disjuntos)
+  const h = [w[0], w[2], Math.max(w[1], w[3])];
+  const ar = h.map(x => 2 * x - x * x);
+  const areaTot = ar[0] + ar[1] + ar[2];
+  const mom = ar[0] + 3 * ar[1] + 5 * ar[2];
+  const ym = mom / areaTot;
+
+  // Sugeno 0
+  const zvec = [zb, za, zm, za];
+  const ys0 = wn.reduce((acc, wi, i) => acc + wi * zvec[i], 0);
+
+  // Sugeno 1 (antecedentes fixos com mínimo do caderno 05)
+  const wMin = [Math.min(pouca, fraco), Math.min(pouca, forte), Math.min(muita, fraco), Math.min(muita, forte)];
+  const swMin = wMin.reduce((a, b) => a + b, 0);
+  const wnMin = wMin.map(x => x / swMin);
+  const fS1 = THETA_S1.map(([p, q, rc]) => p * r + q * s + rc);
+  const ys1 = wnMin.reduce((acc, wi, i) => acc + wi * fS1[i], 0);
+
+  // ANFIS época 5
+  const c1Rp = sig(r, PREM_AN.Rp[0], PREM_AN.Rp[1]), c1Rm = sig(r, PREM_AN.Rm[0], PREM_AN.Rm[1]);
+  const c1Sf = sig(s, PREM_AN.Sf[0], PREM_AN.Sf[1]), c1SF = sig(s, PREM_AN.SF[0], PREM_AN.SF[1]);
+  const wAn = [c1Rp * c1Sf, c1Rp * c1SF, c1Rm * c1Sf, c1Rm * c1SF];
+  const swAn = wAn.reduce((a, b) => a + b, 0);
+  const wnAn = wAn.map(x => x / swAn);
+  const fAn = THETA_AN.map(([p, q, rc]) => p * r + q * s + rc);
+  const c4An = wnAn.map((wi, i) => wi * fAn[i]);
+  const yan = c4An.reduce((a, b) => a + b, 0);
+
+  el('mu_info').innerHTML =
+    `Trapézios: <code>μ_pouca(${r})=${fmt(pouca,2)}</code>, <code>μ_muita(${r})=${fmt(muita,2)}</code> · ` +
+    `<code>μ_fraco(${s})=${fmt(fraco,2)}</code>, <code>μ_forte(${s})=${fmt(forte,2)}</code> · ` +
+    `ANFIS Camada 1: <code>(${fmt(c1Rp,3)}, ${fmt(c1Rm,3)})</code> e <code>(${fmt(c1Sf,3)}, ${fmt(c1SF,3)})</code> (soma dos produtos D = ${fmt(swAn,4)}).`;
+
+  el('out_m').textContent = fmt(ym, 4);
+  el('det_m').textContent = `Alturas (${h.map(x=>fmt(x,2)).join('; ')}) · Áreas (${ar.map(x=>fmt(x,3)).join('; ')}) · Momento ${fmt(mom,4)} ÷ Área ${fmt(areaTot,4)}`;
+
+  el('out_s0').textContent = fmt(ys0, 4);
+  el('det_s0').textContent = `Σ w_i = ${fmt(sw,3)} · Diferença (Sugeno 0 − Mamdani) = ${(ys0 - ym >= 0 ? '+' : '') + fmt(ys0 - ym, 4)}`;
+
+  el('out_s1').textContent = fmt(ys1, 4);
+  el('det_s1').innerHTML = `Combinação de 4 planos MQO (posto 12)` + (ys1 > 5 || ys1 < 1 ? ` · <span class="warn">Extrapolou [1, 5]</span>` : '');
+
+  el('out_an').textContent = fmt(yan, 4);
+  el('det_an').innerHTML = `5 camadas (8 premissas + 12 coef.)` + (yan > 5 || yan < 1 ? ` · <span class="warn">Extrapolou [1, 5]</span>` : '');
+
+  const xm = 13 + 84 * Math.max(0, Math.min(6, ym));
+  const xs0 = 13 + 84 * Math.max(0, Math.min(6, ys0));
+  el('area').setAttribute('d', h.map((y, i) => {
+    const l = 13 + i * 168;
+    return `M${l} 88 L${l + 84 * y} ${88 - 78 * y} H${l + 168 - 84 * y} L${l + 168} 88Z`;
+  }).join(' '));
+  el('centro_m').setAttribute('d', `M${xm} 4 V92`);
+  el('centro_s0').setAttribute('d', `M${xs0} 4 V92`);
+
+  el('tbody').innerHTML = NOMES.map((nome, i) =>
+    `<tr><td>${nome}</td><td>${fmt(w[i],3)}</td><td>${fmt(wn[i],3)}</td><td>${fmt(fS1[i],3)}</td><td>${fmt(wnAn[i],3)}</td><td>${fmt(c4An[i],4)}</td></tr>`
+  ).join('');
+}
+
+for (const id of ['r', 's', 'op', 'zb', 'zm', 'za']) el(id).oninput = atualizar;
+el('ca').onclick = () => { el('r').value = 1; el('s').value = 1; atualizar(); };
+el('cb').onclick = () => { el('r').value = 3; el('s').value = 0; atualizar(); };
+el('cc').onclick = () => { el('r').value = 4; el('s').value = 1; atualizar(); };
+el('cd').onclick = () => { el('r').value = 0; el('s').value = 2; atualizar(); };
+el('reset').onclick = () => {
+  el('r').value = 1; el('s').value = 1; el('op').value = 'min';
+  el('zb').value = 1; el('zm').value = 3; el('za').value = 5;
+  atualizar();
+};
+atualizar();
+</script>
+</html>

@@ -1,0 +1,146 @@
+# %% md
+# 6 · ANFIS introdutório com R e S
+
+Uma versão mínima da arquitetura de [Jang (1993)](https://doi.org/10.1109/21.256541) com Sugeno de primeira ordem, duas entradas, duas pertinências por entrada, quatro regras e aprendizado híbrido. O código está em [anfis.py](../../src/fuzzy/anfis.py), com NumPy. A saída aproxima um alerta, sem interpretação como probabilidade de inadimplência.
+
+| Camada | Nó | Saída | Parâmetros |
+|---|---|---|---|
+| 1 | pertinência | $\mu_{v,t}(x_v)=1/(1+e^{-a(x_v-c)})$ | (a, c) de cada termo, adaptativos |
+| 2 | conjunção | $w_i=\mu_{R,i}(R)\,\mu_{S,i}(S)$ | fixa |
+| 3 | normalização | $\bar w_i=w_i/\sum_k w_k$ | fixa |
+| 4 | consequente | $\bar w_i(p_iR+q_iS+r_i)$ | $(p_i,q_i,r_i)$, adaptativos |
+| 5 | soma | $y=\sum_i \bar w_i f_i$ | fixa |
+
+São 8 parâmetros de premissa e 12 de consequente.
+
+## Ajuste híbrido
+
+A cada passo, estimamos os planos por mínimos quadrados com as premissas fixas. Depois, com os planos fixos, calculamos o gradiente $g$ de $E=\tfrac12\sum_n(y_n-t_n)^2$ e aplicamos $\Delta=-\kappa g/\|g\|$. Reestimamos os planos após a última atualização.
+
+**Diferenças em relação a Jang (1993, fig. 4 e tabela I).** Mantemos as cinco camadas e usamos as quatro combinações de termos (a figura ilustra duas regras). Escolhemos sigmoides em lugar dos sinos ilustrados, mínimos quadrados em lote via `lstsq` e passo fixo, sem a atualização sequencial nem as heurísticas de passo. Projetamos as inclinações para preservar o sinal e $|a|\ge 10^{-6}$, com largura $1/|a|>0$. Para gaussianas opcionais, o piso vale para o desvio.
+# %% code
+from pathlib import Path
+import os, sys
+raiz = next(p for p in (Path.cwd(), *Path.cwd().parents) if (p/"experiments/stage04/complemento_plano.json").exists())
+os.chdir(raiz)
+if str(raiz) not in sys.path:
+    sys.path.insert(0, str(raiz))
+sys.dont_write_bytecode = True
+os.environ["MPLCONFIGDIR"] = str(raiz/".cache/mpl")
+import copy
+import json
+import numpy as np
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from src.fuzzy import sugeno as sg
+from src.fuzzy import anfis as an
+from src.fuzzy.figuras import mapa, exibir
+from src.fuzzy.executar import OUT, verificar
+verificar()
+plt.rcParams.update({"axes.spines.top":False, "axes.spines.right":False,
+                     "figure.facecolor":"white", "axes.titleweight":"bold"})
+# Edições interativas têm saídas separadas das do executor de referência.
+if "_png" not in globals():
+    OUT = raiz/".cache/estudo_fuzzy"
+    OUT.mkdir(parents=True, exist_ok=True)
+def mostrar(fig, nome):
+    exibir(fig, OUT / (nome + ".png"), globals().get("_png"))
+premissas = copy.deepcopy(an.PREMISSAS)
+regras = list(an.REGRAS)
+familia = "sigmoide"
+parametros = "ac" if familia == "sigmoide" else "cs"
+epocas, kappa = 5, 0.1
+G = sg.grade()
+nomes = [f"{a}·{b}" for a, b in regras]
+# %% md
+## Pertinências iniciais
+
+Cada sigmoide reproduz o centro e a inclinação central da rampa correspondente do caderno 03. Em R usamos centro 2 e $a=\pm1$. Em S usamos centro 1 e $a=\pm2$. Os pares são complementares, pouca = 1 − muita e fraco = 1 − forte, e por isso as quatro ativações iniciais somam 1. É uma escolha ilustrativa.
+# %% code
+def desenhar(ax, entrada, prem, estilo="-", rotulo=""):
+    x = np.linspace(*sg.DOMINIO[entrada], 200)
+    for termo, p in prem[entrada].items():
+        ax.plot(x, an.FAMILIAS[familia][0](x, p), estilo, label=f"{termo}{rotulo}")
+fig, axes = plt.subplots(1, 2, figsize=(10, 3), layout="constrained")
+for ax, entrada in zip(axes, ["R", "S"]):
+    x = np.linspace(*sg.DOMINIO[entrada], 200)
+    for termo, forma in sg.TERMOS[entrada].items():
+        ax.plot(x, sg.trap(x, *forma), color="0.6", lw=1, label=f"{termo} (trapézio)")
+    desenhar(ax, entrada, premissas, rotulo=f" ({familia})")
+    ax.set(title=entrada, ylabel="Pertinência", ylim=(-.03, 1.03))
+    ax.legend(fontsize=7)
+mostrar(fig, "anfis_pertinencias_iniciais")
+soma = an.camadas(G, premissas, familia=familia, regras=regras)["c2"].sum(axis=1)
+print("Soma das ativações iniciais na grade: de", soma.min().round(12), "a", soma.max().round(12))
+# %% md
+## Conferir o gradiente antes de treinar
+
+Comparamos as derivadas analíticas do passo reverso com diferenças centrais, em um $\theta$ qualquer e com alvo qualquer. Usamos tolerâncias absoluta e relativa de $10^{-6}$ para conferir os oito parâmetros.
+# %% code
+rng = np.random.default_rng(20261212)
+theta_teste = rng.normal(size=(len(regras), 3))
+alvo_teste = rng.normal(size=len(G))
+g, _ = an.gradiente(G, alvo_teste, premissas, theta_teste, familia, regras)
+h, erros = 1e-6, []
+for v in premissas:
+    for termo in premissas[v]:
+        for j in range(2):
+            mais, menos = copy.deepcopy(premissas), copy.deepcopy(premissas)
+            mais[v][termo] = np.add(mais[v][termo], np.eye(2)[j] * h)
+            menos[v][termo] = np.add(menos[v][termo], -np.eye(2)[j] * h)
+            num = (an.gradiente(G, alvo_teste, mais, theta_teste, familia, regras)[1]
+                   - an.gradiente(G, alvo_teste, menos, theta_teste, familia, regras)[1]) / (2 * h)
+            erros.append(dict(entrada=v, termo=termo, parametro=parametros[j], analitico=g[v][termo][j], numerico=num))
+erros = pd.DataFrame(erros)
+erros["erro_relativo"] = (erros.analitico - erros.numerico).abs() / erros.numerico.abs().clip(lower=1e-12)
+print(erros.round(8).to_string(index=False))
+np.testing.assert_allclose(erros.analitico, erros.numerico, atol=1e-6, rtol=1e-6)
+# %% md
+## Exemplo de treino · aproximar a superfície do Mamdani
+
+Usamos os mesmos 60 alertas Mamdani do caderno 05, sem Y. A época 0 é um Sugeno de primeira ordem com sigmoides, produto e premissas iniciais fixas. As épocas seguintes mostram o efeito de aprender também as premissas. Fixamos cinco épocas e $\kappa=0{,}1$, sem busca.
+# %% code
+grade = pd.read_csv("results/stage04/grade.csv")
+np.testing.assert_array_equal(grade[["R","S"]], G)
+mamdani = grade.alerta.to_numpy()
+theta_ini, _ = an.consequentes(an.camadas(G, premissas, familia=familia, regras=regras), mamdani)
+p_fim, theta_fim, hist = an.treinar(G, mamdani, premissas, epocas, kappa, familia, regras)
+hist = pd.DataFrame(hist)
+hist.to_csv(OUT/"anfis_historico_mamdani.csv", index=False)
+print(hist.round(6).to_string(index=False))
+mudanca = [p_fim[v][t] - premissas[v][t] for v in premissas for t in premissas[v]]
+print("Norma da mudança nas premissas", np.linalg.norm(mudanca).round(6))
+print("Norma da mudança nos consequentes", np.linalg.norm(theta_fim - theta_ini).round(6))
+print(pd.DataFrame(theta_fim, index=nomes, columns=["p","q","r"]).round(5))
+print("Diminuições do RMSE em", int((np.diff(hist.rmse) < 0).sum()), "de", len(hist)-1, "épocas")
+y_fim = an.inferir(G, p_fim, theta_fim, familia, regras)
+print("RMSE final recalculado", round(float(np.sqrt(np.mean((y_fim - mamdani)**2))), 6))
+(OUT/"anfis_premissas_mamdani.json").write_text(json.dumps(
+    {v: {t: list(map(float, p)) for t, p in ts.items()} for v, ts in p_fim.items()}, indent=1) + "\n", "utf8", newline="\n")
+pd.DataFrame(theta_fim, index=nomes, columns=["p","q","r"]).to_csv(OUT/"anfis_coeficientes_mamdani.csv")
+print(pd.DataFrame({f"{v}:{t}": p for v, ts in p_fim.items() for t, p in ts.items()}, index=list(parametros)).round(4))
+fig, axes = plt.subplots(1, 4, figsize=(17, 3.4), layout="constrained",
+                         gridspec_kw={"width_ratios":[1, 1, 1, 1.5]})
+axes[0].plot(hist.epoca, hist.rmse, marker="o", ms=3)
+axes[0].set(title="RMSE por época", xlabel="Época", ylabel="RMSE")
+for ax, entrada in zip(axes[1:3], ["R", "S"]):
+    desenhar(ax, entrada, premissas, "--", " inicial")
+    desenhar(ax, entrada, p_fim, "-", " final")
+    ax.set(title=entrada, ylim=(-.03, 1.03))
+    ax.legend(fontsize=6)
+mapa(axes[3], y_fim - mamdani, "ANFIS − Mamdani", cmap="coolwarm", vmin=-.3, vmax=.3)
+mostrar(fig, "anfis_mamdani")
+# %% md
+Observe as pertinências finais. O sinal da inclinação é preservado, mas os pares podem perder a complementaridade. Um passo fixo pode aumentar o erro em algumas épocas. O RMSE mede a aproximação na grade de treino. A generalização permanece em aberto.
+
+## As cinco camadas em um caso
+
+Caso A (R=1, S=1), com os parâmetros finais.
+# %% code
+L = an.camadas([[1, 1]], p_fim, theta_fim, familia, regras)
+print("Camada 1:", {v: {t: round(float(m[0]), 6) for t, m in ts.items()} for v, ts in L["c1"].items()})
+print(pd.DataFrame({"camada 2: w":L["c2"][0], "camada 3: w_norm":L["c3"][0], "f_i":L["f"][0],
+                    "camada 4: w_norm·f_i":L["c4"][0]}, index=nomes).round(6))
+print("Camada 5: y =", round(float(L["c5"][0]), 6))

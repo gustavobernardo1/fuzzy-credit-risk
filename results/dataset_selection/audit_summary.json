@@ -1,0 +1,255 @@
+{
+  "stage": "02",
+  "seed": 20261212,
+  "splits": {
+    "uci_default_credit_card": {
+      "seed": 20261212,
+      "raw_sha256": "45bcf4df62ff2e237a74eb155cabfb4bbbc171219a0637daef44fdad07503dd0",
+      "n_total": 30000,
+      "n_cols": 25,
+      "n_predictors": 23,
+      "n_dev": 24000,
+      "n_holdout": 6000,
+      "dev_indices_sha256": "7d26baf21f40e763882fec50054ec6cb4889532d3f7c8dedbb797c1773e2a6f4",
+      "holdout_indices_sha256": "0d04b7549c312c372bfb4a2015066c0ec5ca7f81d91d414f560afd8df069acd0",
+      "missing_total_cells": 0,
+      "exact_duplicate_rows": 0,
+      "duplicate_covariate_rows": 56,
+      "duplicate_covariate_plus_target": 35,
+      "id_unique": true,
+      "target_counts_full": {
+        "0": 23364,
+        "1": 6636
+      }
+    },
+    "uci_south_german_credit": {
+      "seed": 20261212,
+      "raw_sha256": "5f363343f356ca38a0236baab849e472846399b2176ccc5bd686483dd8a7562f",
+      "n_total": 1000,
+      "n_cols": 21,
+      "n_predictors": 20,
+      "n_dev": 800,
+      "n_holdout": 200,
+      "dev_indices_sha256": "08cc95ea963b5654e7a78d61770d8b60c307b93045a2874c65c9310121926914",
+      "holdout_indices_sha256": "97ac8809e99c3177bfcec92fdf2551cdabb6d901b6b9c6a05369e72a3a835daa",
+      "missing_total_cells": 0,
+      "exact_duplicate_rows": 0,
+      "duplicate_covariate_rows": 0,
+      "duplicate_covariate_plus_target": 0,
+      "id_unique": null,
+      "target_counts_full": {
+        "0": 300,
+        "1": 700
+      }
+    }
+  },
+  "uci_default_credit_card_dev": {
+    "n_dev": 24000,
+    "default_rate_dev": 0.221208,
+    "defaults_dev": 5309,
+    "non_defaults_dev": 18691,
+    "pay0_rates_dev": [
+      {
+        "PAY_0": -2,
+        "n": 2185,
+        "defaults": 294,
+        "default_rate": 0.1346,
+        "wilson_lo": 0.1209,
+        "wilson_hi": 0.1495
+      },
+      {
+        "PAY_0": -1,
+        "n": 4559,
+        "defaults": 776,
+        "default_rate": 0.1702,
+        "wilson_lo": 0.1596,
+        "wilson_hi": 0.1814
+      },
+      {
+        "PAY_0": 0,
+        "n": 11741,
+        "defaults": 1485,
+        "default_rate": 0.1265,
+        "wilson_lo": 0.1206,
+        "wilson_hi": 0.1326
+      },
+      {
+        "PAY_0": 1,
+        "n": 3025,
+        "defaults": 1020,
+        "default_rate": 0.3372,
+        "wilson_lo": 0.3206,
+        "wilson_hi": 0.3542
+      },
+      {
+        "PAY_0": 2,
+        "n": 2130,
+        "defaults": 1475,
+        "default_rate": 0.6925,
+        "wilson_lo": 0.6726,
+        "wilson_hi": 0.7117
+      },
+      {
+        "PAY_0": 3,
+        "n": 253,
+        "defaults": 192,
+        "default_rate": 0.7589,
+        "wilson_lo": 0.7026,
+        "wilson_hi": 0.8075
+      },
+      {
+        "PAY_0": 4,
+        "n": 58,
+        "defaults": 40,
+        "default_rate": 0.6897,
+        "wilson_lo": 0.562,
+        "wilson_hi": 0.7938
+      },
+      {
+        "PAY_0": 5,
+        "n": 21,
+        "defaults": 9,
+        "default_rate": 0.4286,
+        "wilson_lo": 0.2447,
+        "wilson_hi": 0.6345
+      },
+      {
+        "PAY_0": 6,
+        "n": 8,
+        "defaults": 4,
+        "default_rate": 0.5,
+        "wilson_lo": 0.2152,
+        "wilson_hi": 0.7848
+      },
+      {
+        "PAY_0": 7,
+        "n": 6,
+        "defaults": 4,
+        "default_rate": 0.6667,
+        "wilson_lo": 0.3,
+        "wilson_hi": 0.9032
+      },
+      {
+        "PAY_0": 8,
+        "n": 14,
+        "defaults": 10,
+        "default_rate": 0.7143,
+        "wilson_lo": 0.4535,
+        "wilson_hi": 0.8828
+      }
+    ],
+    "derived_preview_dev": {
+      "util_set2005_quantiles": {
+        "0.05": 0.0,
+        "0.25": 0.0223,
+        "0.5": 0.3125,
+        "0.75": 0.8301,
+        "0.95": 1.0134,
+        "0.99": 1.2425
+      },
+      "mean_util_6m_quantiles": {
+        "0.05": 0.001,
+        "0.25": 0.0299,
+        "0.5": 0.2846,
+        "0.75": 0.6883,
+        "0.95": 0.9601,
+        "0.99": 1.0481
+      },
+      "pct_any_delay_6m": 33.79,
+      "pct_severe_delay_ge2_6m": 28.13,
+      "freq_delay_mean": 0.1399
+    },
+    "inactive_6m_default_rate_dev": 0.3733
+  },
+  "uci_south_german_credit_dev": {
+    "n_dev": 800,
+    "bad_rate_dev": 0.3,
+    "bad_dev": 240,
+    "good_dev": 560,
+    "continuous_predictors": [
+      "duration",
+      "amount",
+      "age"
+    ],
+    "status_bad_rates_dev": [
+      {
+        "status": 1,
+        "n": 215,
+        "bad_credits": 105,
+        "bad_rate": 0.4884,
+        "wilson_lo": 0.4223,
+        "wilson_hi": 0.5548
+      },
+      {
+        "status": 2,
+        "n": 220,
+        "bad_credits": 84,
+        "bad_rate": 0.3818,
+        "wilson_lo": 0.3202,
+        "wilson_hi": 0.4475
+      },
+      {
+        "status": 3,
+        "n": 51,
+        "bad_credits": 11,
+        "bad_rate": 0.2157,
+        "wilson_lo": 0.1249,
+        "wilson_hi": 0.3463
+      },
+      {
+        "status": 4,
+        "n": 314,
+        "bad_credits": 40,
+        "bad_rate": 0.1274,
+        "wilson_lo": 0.095,
+        "wilson_hi": 0.1688
+      }
+    ],
+    "installment_rate_bad_rates_dev": [
+      {
+        "installment_rate": 1,
+        "n": 110,
+        "bad_credits": 28,
+        "bad_rate": 0.2545,
+        "wilson_lo": 0.1824,
+        "wilson_hi": 0.3433
+      },
+      {
+        "installment_rate": 2,
+        "n": 182,
+        "bad_credits": 52,
+        "bad_rate": 0.2857,
+        "wilson_lo": 0.225,
+        "wilson_hi": 0.3552
+      },
+      {
+        "installment_rate": 3,
+        "n": 127,
+        "bad_credits": 32,
+        "bad_rate": 0.252,
+        "wilson_lo": 0.1845,
+        "wilson_hi": 0.334
+      },
+      {
+        "installment_rate": 4,
+        "n": 381,
+        "bad_credits": 128,
+        "bad_rate": 0.336,
+        "wilson_lo": 0.2904,
+        "wilson_hi": 0.3848
+      }
+    ],
+    "age_range_dev": [
+      19,
+      75
+    ],
+    "duration_range_dev": [
+      4,
+      72
+    ],
+    "amount_range_dev": [
+      250,
+      18424
+    ]
+  }
+}

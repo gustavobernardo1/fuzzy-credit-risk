@@ -1,0 +1,48 @@
+{
+  "data": "2026-12-12",
+  "git_base": "05de93bffe2b35437368a7c45211a4a08d0052f5",
+  "finalidade": "Complemento pontual da Etapa 4: pontos de partida introdutórios de Sugeno de ordem zero, Sugeno de primeira ordem e ANFIS para estudo do pesquisador. Sem seleção de modelo, sem busca de hiperparâmetros, sem comparação de superioridade com os convencionais e sem decisão científica.",
+  "preservacao": "Não alterar src/stage04, notebooks 01-03, resultados, documentos, registros, pacotes ZIP ou o Mamdani. Código novo em src/fuzzy, saídas em results/stage04_complemento.",
+  "acesso": "Somente grade teórica da Etapa 4. Sem microdados, Y, dobras ou reserva.",
+  "entradas": "R e S de src.stage04.base.entradas, idênticas ao caderno 03.",
+  "sugeno0": "Trapézios, quatro antecedentes e mínimo do caderno 03. Consequentes 1, 3 e 5 (centros dos triângulos de saída). Média ponderada. Sem Y.",
+  "sugeno1": "Mesmos antecedentes e mínimo, consequentes afins p R + q S + r, mínimos quadrados por numpy.linalg.lstsq, ridge 0.",
+  "anfis": {
+    "pertinencia": "sigmoide 1/(1+exp(-a(x-c)))",
+    "iniciais": {
+      "R": {
+        "pouca": [
+          -1,
+          2
+        ],
+        "muita": [
+          1,
+          2
+        ]
+      },
+      "S": {
+        "fraco": [
+          -2,
+          1
+        ],
+        "forte": [
+          2,
+          1
+        ]
+      }
+    },
+    "conjuncao": "produto",
+    "regras": "as quatro combinações (pouca|muita) x (fraco|forte)",
+    "aprendizado": "híbrido em lote: mínimos quadrados para consequentes e gradiente normalizado de comprimento kappa para premissas",
+    "epocas": 5,
+    "kappa": 0.1,
+    "perda": "1/2 soma dos quadrados",
+    "restricoes": "Piso de 1e-6 para |a| com orientação fixa. Na alternativa gaussiana, piso de 1e-6 para sigma."
+  },
+  "alvos_sinteticos": "(a) coeficientes conhecidos gerados por semente 20261212 sobre os 60 pares inteiros, para verificar recuperação; (b) alerta Mamdani de results/stage04/grade.csv sobre os 60 pares, peso igual por par. Nenhum usa Y.",
+  "orcamento": "Um desenho fixo, sem busca. Sugeno1 com alvos conhecidos, grade Mamdani e recorte didático S=0. ANFIS com ajuste inicial e cinco atualizações seguidas de reestimação. Repetições para testes e reprodução.",
+  "abortar": "Hash divergente, cobertura nula, falha dos controles da configuração de referência ou valores não finitos. No recorte intencional de posto deficiente, avisar e usar a solução de norma mínima.",
+  "grade_sha256": "3e82abd327debe32083b12cc6a35ce97190068f2e0260a9e06e009df7490e621",
+  "sementes": "20261212 para coeficientes e checagem do gradiente. Testes sintéticos com sementes 1 a 4. Ajustes determinísticos.",
+  "criterios": "Cobertura 60/60, soma dos pesos normalizados 1 (tolerância absoluta 1e-12), recuperação de coeficientes a 1e-10, posto reportado, gradiente por diferenças centrais (passo 1e-6, atol e rtol 1e-6), variação dos dois grupos. RMSE descritivo de aproximação na própria grade, sem avaliação preditiva."
+}

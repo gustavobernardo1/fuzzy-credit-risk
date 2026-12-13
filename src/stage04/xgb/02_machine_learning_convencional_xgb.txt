@@ -1,0 +1,118 @@
+# %% md
+# 2 · Aprendizado convencional com XGBoost • D18
+
+Versão ampliada do [caderno original](02_machine_learning_convencional.ipynb). O registro original protege o código de RF2, RF18 e Log18. Reutilizamos suas tabelas verificadas e calculamos a acurácia pelas contagens. Só os dois novos modelos passam por ajuste. A reserva permanece fechada.
+# %% inicio
+# %% code
+from sklearn import metrics as met
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.pipeline import Pipeline
+from sklearn.model_selection import GridSearchCV
+from xgboost import XGBClassifier
+from src.stage04.xgb.protocolo import CFG, conferir, consolidar, MATRIZ, METRICAS
+
+partes, anterior = conferir(y)
+dados = {"XGB2": entradas(d), "XGB18": d[PAY+BILL+PAID]}
+print({nome: X.shape for nome, X in dados.items()})
+for k, tr, va, seed, cv in partes:
+    print("Dobra", k, "treino", len(tr), "validação", len(va), "internas", len(cv), "semente", seed)
+# %% md
+## O que varia entre as duas configurações?
+
+R conta códigos positivos de abril a agosto. S mantém o positivo de setembro ou zero sentinela. No histórico completo, os seis estados são nominais. Assim como na RF18, usamos indicadores densos e doze montantes sem transformação. A Log18 comprime os montantes com log de sinal preservado e padroniza localmente.
+
+Cada nova árvore do boosting corrige o ajuste acumulado na escala das log-chances. Fixamos 80 árvores e taxa 0,1. Profundidade 2 limita as interações por caminho e 4 permite combinações mais detalhadas. A função objetivo é logística. A escolha entre as duas profundidades usa o menor Brier médio interno, com prioridade para 2 em empate.
+# %% code
+def construir(nome, seed, cv):
+    preparo = "passthrough" if nome == "XGB2" else ColumnTransformer([
+        ("estado", OneHotEncoder(handle_unknown="ignore", sparse_output=False), PAY),
+        ("dinheiro", "passthrough", BILL+PAID)])
+    modelo = XGBClassifier(random_state=seed, **CFG["fixos"])
+    pipe = Pipeline([("preparo", preparo), ("modelo", modelo)])
+    return GridSearchCV(pipe, {"modelo__max_depth": CFG["max_depth"]},
+                        scoring="neg_brier_score", cv=cv, refit=True, n_jobs=1, error_score="raise")
+# %% md
+## Avaliação externa
+
+Os índices internos são relativos ao treino externo. Cada ajuste aprende seu próprio vocabulário. Um estado desconhecido deixa o bloco zerado. Sem parada antecipada, reamostragem ou calibração. ROC-AUC, AP por blocos e Brier usam a probabilidade estimada. Só a matriz e as métricas de classificação usam o corte ilustrativo de 0,5.
+# %% code
+def avaliar(nome, k, obs, p):
+    pred = p >= .5
+    vn, fp, fn, vp = met.confusion_matrix(obs, pred, labels=[0,1]).ravel()
+    return dict(modelo=nome, dobra=k, auc=met.roc_auc_score(obs,p),
+                ap=met.average_precision_score(obs,p), brier=met.brier_score_loss(obs,p),
+                accuracy=met.accuracy_score(obs,pred), ba=met.balanced_accuracy_score(obs,pred),
+                precision=met.precision_score(obs,pred,zero_division=np.nan),
+                recall=met.recall_score(obs,pred), f1=met.f1_score(obs,pred),
+                VN=vn, FP=fp, FN=fn, VP=vp)
+
+linhas, ajustes, previsoes = [], [], {}
+for nome, X in dados.items():
+    p = np.full(len(y), np.nan)
+    for k, tr, va, seed, cv in partes:
+        busca = construir(nome, seed, cv)
+        busca.fit(X.iloc[tr], y[tr])
+        perdas = -busca.cv_results_["mean_test_score"]
+        if not np.isfinite(perdas).all() or not np.isnan(p[va]).all():
+            raise ValueError("Busca inválida ou validação repetida")
+        for i, perda in enumerate(perdas):
+            ajustes.append(dict(modelo=nome, dobra=k, parametro=str(busca.cv_results_["params"][i]),
+                                brier_interno=perda, escolhido=i==busca.best_index_))
+        p[va] = busca.predict_proba(X.iloc[va])[:,1]
+        if not ((0 <= p[va]) & (p[va] <= 1)).all():
+            raise ValueError("Probabilidade inválida")
+        linhas.append(avaliar(nome, k, y[va], p[va]))
+    if not np.isfinite(p).all():
+        raise ValueError("Cobertura incompleta")
+    previsoes[nome] = p
+# %% code
+resultado = pd.concat([anterior, pd.DataFrame(linhas)], ignore_index=True)
+resultado = resultado[["modelo","dobra"] + METRICAS + MATRIZ]
+resumo = consolidar(resultado)
+escolhas = pd.concat([pd.read_csv(OUT/"ajustes.csv", float_precision="round_trip"), pd.DataFrame(ajustes)])
+resultado.to_csv(OUT/"dobras_ml_com_xgb.csv", index=False)
+resumo.to_csv(OUT/"resumo_ml_com_xgb.csv")
+escolhas.to_csv(OUT/"ajustes_com_xgb.csv", index=False)
+print(pd.DataFrame(ajustes).to_string(index=False))
+print(resultado.round(6).to_string(index=False))
+print("Médias das cinco dobras e contagens somadas")
+print(resumo.round(6).to_string())
+# %% md
+## Comparação pareada por conjunto de entradas
+
+Os pontos mostram XGB menos a referência na mesma dobra. Valores negativos favorecem XGB apenas no Brier entre as três medidas abaixo. As escalas variam. Cinco treinos sobrepostos não constituem cinco réplicas independentes. A comparação entre duas e dezoito entradas também muda a informação disponível.
+# %% code
+pares = [(a,b) for a, refs in CFG["contrastes"].items() for b in refs]
+por_modelo = resultado.set_index(["modelo","dobra"])[METRICAS]
+fig, axes = plt.subplots(1,3,figsize=(11,3.6),layout="constrained")
+for ax, m, titulo in zip(axes, ["auc","ap","brier"], ["ROC-AUC","Average Precision","Brier"]):
+    ax.axvline(0, color="gray", ls="--", lw=1)
+    for i, (a,b) in enumerate(pares):
+        delta = por_modelo.loc[a,m] - por_modelo.loc[b,m]
+        ax.scatter(delta, i + np.linspace(-.16,.16,5), color="#337d91", s=20)
+        ax.scatter(delta.mean(), i, color="#bd4c20", marker="D", s=40)
+    ax.set_yticks(range(3), [a+" − "+b for a,b in pares] if ax is axes[0] else [])
+    ax.set(title=titulo, ylim=(2.5,-.5))
+    ax.tick_params(axis="x", labelsize=8)
+fig.suptitle("Diferenças por dobra em azul e média em losango")
+mostrar(fig,"diferencas_xgb")
+# %% md
+## Curvas agrupadas
+
+As previsões externas só ficam na memória. As [curvas originais](../../results/stage04/curvas.png) estão preservadas. As áreas agrupadas podem diferir das médias acima porque combinam escores de ajustes distintos.
+# %% code
+fig, (a,b) = plt.subplots(1,2,figsize=(10,4),layout="constrained")
+for nome, p in previsoes.items():
+    fpr,tpr,_ = met.roc_curve(y,p)
+    prec,rec,_ = met.precision_recall_curve(y,p)
+    a.plot(fpr,tpr,label=nome)
+    b.step(rec,prec,where="post",label=nome)
+a.plot([0,1],[0,1],"--",color="gray")
+b.axhline(y.mean(),ls="--",color="gray")
+a.set(title="ROC",xlabel="1 − especificidade",ylabel="Sensibilidade")
+b.set(title="Precisão e recall",xlabel="Recall",ylabel="Precisão")
+for ax in (a,b):
+    ax.set(xlim=(0,1),ylim=(0,1.02))
+    ax.legend()
+mostrar(fig,"curvas_xgb")

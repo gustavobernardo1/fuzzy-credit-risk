@@ -1,0 +1,118 @@
+# %% md
+# 3 · De duas observações a quatro regras
+
+**Hipótese de aula.** Um sinal recente forte pesa mais que um histórico recorrente isolado. O horizonte é o mês seguinte. A [UCI](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients) descreve atrasos positivos. Evitamos utilização por falta de data do limite e quitação por falta de vínculo pagamento–fatura. A regra de setembro não conhece o desfecho. Veja os relatórios 04, 05 e 07.
+
+R conta meses com código positivo de abril a agosto, de 0 a 5. S guarda o positivo de setembro ou zero construído, de 0 a 9, com 9 significando nove ou mais. Zero significa somente ausência de código positivo. Um episódio prolongado pode contar várias vezes. R e S não distinguem −2, −1 e 0. É uma perda deliberada e mensurável.
+# %% inicio
+# %% md
+## A mesa de trabalho
+
+Cada tupla (a,b,c,d) gera um trapézio. Ele sobe de a até b, vale 1 de b a c e desce até d. Lados verticais dão ombros nos extremos. b=c dá um triângulo. A rampa de recorrência atinge 1 em quatro de cinco meses. A recente chega a 1 no segundo nível positivo. São escolhas fáceis de calcular à mão, sem validação financeira. Os três triângulos de saída tocam-se na altura zero para separar as áreas. A escala de alerta vai de 0 a 6, sem unidade monetária ou probabilística.
+# %% code
+from functools import reduce
+from itertools import product
+from sklearn.metrics import average_precision_score, roc_auc_score
+
+def trap(x,a,b,c,d):
+    if not a <= b <= c <= d:
+        raise ValueError("Ordem dos vértices")
+    subida = float(x>=a) if a==b else (x-a)/(b-a)
+    descida = float(x<=d) if c==d else (d-x)/(d-c)
+    return max(0.,min(1.,subida,descida))
+
+dominios = {"R": range(6), "S": range(10)}
+termos = {"R":{"pouca":(0,0,0,4),"muita":(0,4,5,5)},
+          "S":{"fraco":(0,0,0,2),"forte":(0,2,9,9)}}
+saida = {"baixo":(0,1,1,2),"médio":(2,3,3,4),"alto":(4,5,5,6)}
+regras = [(("pouca","fraco"),"baixo"), (("pouca","forte"),"alto"),
+          (("muita","fraco"),"médio"), (("muita","forte"),"alto")]
+conjuncao, implicacao, uniao = min, np.minimum, np.maximum
+z = np.linspace(0,6,601)
+def grau(x, forma):
+    return trap(x,*forma) if not callable(forma) else forma(x)
+
+def curva(pontos,forma):
+    return np.array([grau(x,forma) for x in pontos])
+
+fig,axes = plt.subplots(1,len(termos)+1,figsize=(11,3.2),layout="constrained")
+for ax,(nome,conjuntos) in zip(axes,[*termos.items(),("Alerta",saida)]):
+    pontos = z if nome=="Alerta" else list(dominios[nome])
+    for termo,forma in conjuntos.items():
+        ax.plot(pontos,curva(pontos,forma),label=termo,marker=None if nome=="Alerta" else "o")
+    ax.set(title=nome,ylabel="Pertinência",ylim=(-.04,1.35))
+    ax.legend(loc="upper center",ncol=len(conjuntos),fontsize=8)
+mostrar(fig,"pertinencias")
+# %% md
+## Inferir
+
+Para cada regra, tome o menor grau dos antecedentes. Corte a curva consequente nessa altura. Una os quatro resultados pelo máximo ponto a ponto. O centroide divide o primeiro momento pela área. Se nada disparar, interrompa. Não substitua silenciosamente um caso sem explicação por risco zero.
+# %% code
+def inferir(valores):
+    if set(valores)!=set(termos) or any(valores[c] not in dominios[c] for c in termos):
+        raise ValueError("Entradas incompatíveis")
+    mu = {c:{t:grau(valores[c],f) for t,f in ts.items()} for c,ts in termos.items()}
+    disparos, cortes = [], []
+    for antecedentes,consequente in regras:
+        graus = [mu[c][t] for c,t in zip(termos,antecedentes,strict=True)]
+        h = reduce(conjuncao,graus)
+        disparos.append(h)
+        cortes.append(implicacao(h,curva(z,saida[consequente])))
+    agregado = reduce(uniao,cortes)
+    area = np.trapezoid(agregado,z)
+    momento = np.trapezoid(z*agregado,z)
+    if not np.isfinite(area+momento) or area<=0 or agregado.min()<0 or agregado.max()>1:
+        raise ValueError("Saída sem cobertura ou inválida")
+    return mu, disparos, agregado, area, momento, momento/area
+# %% md
+## Faça a conta antes de rodar
+
+Para um triângulo de base 2 e altura 1, o corte horizontal em h remove um triângulo semelhante de área $(1-h)^2$. Sobra $A(h)=2h-h^2$. Por simetria o momento é o centro vezes a área. Quando duas regras apontam para alto, use a maior altura. As áreas dos três termos só podem ser somadas diretamente porque seus interiores são disjuntos.
+
+**A, R=1 e S=1.** Graus de R (0,75 e 0,25), de S (0,5 e 0,5). Mínimos na ordem da lista (0,5, 0,5, 0,25, 0,25). Alturas baixo, médio, alto (0,5, 0,25, 0,5). Áreas (0,75, 0,4375, 0,75). Momento 0,75 + 1,3125 + 3,75 = 5,8125. Centroide 5,8125 / 1,9375 = 3.
+
+**B, R=3 e S=0.** Graus (0,25 e 0,75), (1 e 0). Disparos (0,25, 0, 0,75, 0). Alturas (0,25, 0,75, 0). Áreas (0,4375, 0,9375, 0). Momento 0,4375 + 2,8125 = 3,25. Centroide 3,25 / 1,375 = 26/11. A recebe alerta maior mesmo com menos recorrência. É defensável?
+# %% code
+fig,axes = plt.subplots(1,2,figsize=(9,2.8),layout="constrained")
+for ax,caso in zip(axes,[{"R":1,"S":1},{"R":3,"S":0}]):
+    mu,h,g,a,m,s = inferir(caso)
+    print(caso,mu,"ativações",h)
+    print("Área, momento, centroide",np.round([a,m,s],6))
+    ax.fill_between(z,g,color="#16817b",alpha=.7)
+    ax.axvline(s,color="#9d4216",ls="--")
+    ax.set(title=f"{caso}  •  {s:.3f}",xlabel="Alerta",ylabel="Grau agregado",ylim=(0,1))
+mostrar(fig,"exemplos")
+# %% md
+## Auditar antes de medir
+
+Há só 60 pares possíveis. Calculamos cada um uma vez, independentemente de Y. Procure alertas idênticos para históricos diferentes e inversões ao aumentar R ou S. A monotonicidade das rampas individuais não garante a da inferência.
+# %% code
+grade = {par:round(float(inferir(dict(zip(termos,par)))[-1]),10)
+         for par in product(*(dominios[c] for c in termos))}
+mapa = pd.DataFrame([(*par,s) for par,s in grade.items()],columns=[*termos,"alerta"])
+mapa.to_csv(OUT/"grade.csv",index=False)
+print("Pares cobertos",len(grade),"escores distintos",len(set(grade.values())))
+if list(termos)==["R","S"]:
+    print(mapa.pivot(index="R",columns="S",values="alerta").round(3))
+# %% md
+## Ordenar sem fingir que o alerta é uma probabilidade
+
+Os graus e as regras são fixos. Não há treinamento fuzzy. Reutilizamos exatamente os casos de validação da floresta. A AP usa blocos empatados e a ROC-AUC conta meio ponto por empate. Não aplicamos Brier ao alerta. O arquivo de referência é produzido pelo caderno 02.
+# %% code
+X = entradas(d)
+assert list(X)==list(termos)
+escores = np.array([grade[par] for par in X.itertuples(index=False,name=None)])
+linhas = []
+for k,tr,va in dobras(y):
+    linhas.append(dict(dobra=k,ap=average_precision_score(y[va],escores[va]),
+                       auc=roc_auc_score(y[va],escores[va])))
+ref = pd.read_csv(OUT/"dobras_ml.csv").query("modelo=='RF2'")[["dobra","ap","auc"]]
+pares = pd.DataFrame(linhas).merge(ref,on="dobra",suffixes=("_M","_RF2"),validate="one_to_one")
+assert len(pares)==5
+for metrica in ["ap","auc"]:
+    pares["delta_"+metrica] = pares[metrica+"_M"] - pares[metrica+"_RF2"]
+pares.to_csv(OUT/"pares.csv",index=False)
+print(pares.round(5).to_string(index=False))
+print("Médias",pares.drop(columns="dobra").mean().round(5))
+# %% md
+**Oficina em uma cópia separada.** Altere dominios, termos, saida e regras na mesma ordem. Também se aceita uma função de um argumento no lugar da tupla. Experimente a conjunção np.multiply e verifique o que muda nos dois exemplos sintéticos. Se alterar as entradas, adapte entradas, casos fictícios e RF2 juntos. Pare antes da avaliação real até registrar a nova configuração. Os números originais e a fórmula de áreas valem só para o desenho registrado.

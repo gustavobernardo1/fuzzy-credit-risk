@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.png binary
+# Preservar os bytes dos arquivos de pesquisa e dos manifestos
+requirements*.txt -text
+data/metadata/** -text
+data/interim/** -text
+results/** -text
+experiments/** -text
+notebooks/** -text
+references/literature/** -text

@@ -1,0 +1,31 @@
+{
+  "base_git": "05de93bffe2b35437368a7c45211a4a08d0052f5",
+  "ambiente": {
+    "python": "3.12.4",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.7.2",
+    "xgboost": "3.4.1"
+  },
+  "raw_sha256": "45bcf4df62ff2e237a74eb155cabfb4bbbc171219a0637daef44fdad07503dd0",
+  "dev_indices_sha256": "7d26baf21f40e763882fec50054ec6cb4889532d3f7c8dedbb797c1773e2a6f4",
+  "criterios": "Igualdade de fontes, hashes e particoes. Interromper por divergencia de registro. Pesos finitos, normalizados (1e-12), centroides a 1e-9, posto, condicionamento, gradientes centrais h=1e-6 atol=1e-6 rtol=1e-5, metricas e contagens independentes (1e-10 e exatas). Explicitar diferencas e lacunas.",
+  "instante": "2026-12-12T22:19:52.518030-03:00",
+  "motivo": "Pedido de retomada economica. V2 interrompida sem conclusao documentada. Fonte V2 arquivada em auditoria_v2.py.txt. Mesmos registros de D17, D18 e D18-XGB.",
+  "orcamento": "Sem busca. Conferir 5 dobras externas e 15 internas. Dois reajustes na dobra externa 1 usando profundidades ja escolhidas, 2 para XGB2 e 4 para XGB18, 80 arvores. Testes sinteticos e verificacao dos artefatos. Nenhum outro treino convencional.",
+  "sementes": "Externa 20181213. Internas e XGB 20261212+k. Sinteticos conforme D18 e auditoria_plano.",
+  "sha256": {
+    "experiments/stage04/auditoria_registro_v2.json": "465f8337c8bd90437e7829a85b5ec428fbc92c690ff7ef5017b6d31af74a0bed",
+    "scripts/auditoria_stage04.py": "8aa0304a6c1303357e0a9efef25c7629b11020d33f1d26c6d44e01c25dadfe98",
+    "src/stage04/xgb/executar.py": "a1fb120bfc5857e14fcb2d714cf5661cf789c996f2e78c990e2ff080b3596ade",
+    "results/stage04_complemento/SHA256SUMS.txt": "73f5c64753ce6b0e23dfc03927472b5e5ae95f645630d2dcd5ce8e3212ab8924",
+    "tests/test_stage04_xgb.py": "9d94da4546cf75a2406bb04dd576238ed512ca0c47f6bd65013b5aa1fbccefc6",
+    "tests/test_stage04.py": "f3f36daaaaa04a5f0a68d170154b6d6380866f6f01793a2e08d8d86288bd4d02",
+    "results/stage04/curvas_xgb.png": "33e8888f0045d46a37642f5cc5af3f2615c6319bca9a2ecba01bcc660df8faa2",
+    "results/stage04/diferencas_xgb.png": "0e1423594a6dfdd9d8dd7aa21650e1206701a71b11eb6654e48a5b92de2e9b05",
+    "results/stage04/ajustes_com_xgb.csv": "c6d63deaf6fedb6be1bc18f4bee939eef8c4827efbe92358f99b6348e62df94e",
+    "results/stage04/dobras_ml_com_xgb.csv": "bc04a18b6b66e1528f691c4f23f65cd205cd7860cd113a9daf423c625a3bd661",
+    "results/stage04/resumo_ml_com_xgb.csv": "eb21e5c92f2ea3c67877c9adc5aa4174aee725a00a896cb1db197cf9b057d3a3"
+  }
+}

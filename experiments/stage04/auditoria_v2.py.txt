@@ -1,0 +1,197 @@
+"""Repete cadernos registrados em área temporária e audita a execução do XGBoost.
+
+Na raiz, após carregar scripts/local.ps1, usar & $python -m scripts.auditoria_stage04
+O modo registrar é exclusivo da primeira execução desta auditoria.
+"""
+import base64
+import io
+import json
+import sys
+from contextlib import redirect_stdout
+from datetime import datetime
+from functools import wraps
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import StratifiedKFold
+from sklearn.pipeline import Pipeline
+
+from src.fuzzy import executar as fuzzy
+from src.stage03.protocol import sha
+from src.stage04 import base
+from src.stage04.executar import caderno
+from src.stage04.xgb import protocolo as xgb
+
+
+INICIAL = base.EXP / "auditoria_registro.json"
+REGISTRO = base.EXP / "auditoria_registro_v2.json"
+FONTES = [Path("src/stage04/03_inferencia_fuzzy_introdutoria.txt"), xgb.FONTE,
+          *(Path("src/fuzzy") / (nome + ".txt") for nome in fuzzy.CADERNOS)]
+
+
+def notebook(fonte):
+    return Path("notebooks/stage04") / fonte.with_suffix(".ipynb").name
+
+
+def exigir(ok, mensagem):
+    if not ok:
+        raise ValueError(mensagem)
+
+
+def revisao():
+    fuzzy.verificar()
+    exigir(xgb.revisao() == json.loads(xgb.REGISTRO.read_text("utf8"))["revisao"], "Revisão XGB")
+    base.validated_positions()
+    arquivos = [INICIAL, Path(__file__), Path("tests/test_auditoria_stage04.py"),
+                base.EXP / "auditoria_plano.json", base.EXP / "registro.json",
+                fuzzy.REGISTRO, xgb.REGISTRO, *(notebook(f) for f in FONTES)]
+    return {p.resolve().relative_to(Path.cwd()).as_posix(): sha(p) for p in arquivos}
+
+
+def metricas(y, p):
+    """AP por blocos e AUC por contagem de pares, sem funções de métricas."""
+    _, grupo = np.unique(-p, return_inverse=True)
+    pos = np.bincount(grupo, weights=y)
+    neg = np.bincount(grupo, weights=1-y)
+    ap = (pos @ (pos.cumsum() / (pos + neg).cumsum())) / pos.sum()
+    auc = pos @ (neg.sum() - neg.cumsum() + neg/2) / (pos.sum()*neg.sum())
+    vn, fp, fn, vp = np.bincount(2*y + (p >= .5), minlength=4)
+    return dict(ap=ap, auc=auc, brier=np.mean((p-y)**2), accuracy=(vn+vp)/len(y),
+                ba=(vp/(vp+fn) + vn/(vn+fp))/2, precision=vp/(vp+fp) if vp+fp else np.nan,
+                recall=vp/(vp+fn), f1=2*vp/(2*vp+fp+fn), VN=vn, FP=fp, FN=fn, VP=vp)
+
+
+def fiscalizar_xgb(escopo, ajustes, previsoes):
+    d, y = escopo["d"], escopo["y"]
+    curto = base.entradas(d)
+    longo = d[base.PAY + base.BILL + base.PAID]
+    perdas = []
+    desvios = []
+    externas = StratifiedKFold(5, shuffle=True, random_state=20181213)
+    dobras = list(externas.split(curto, y))
+    exigir(len(ajustes) == len(previsoes) == 70, "Orçamento")
+    pares = iter(zip(ajustes, previsoes, strict=True))
+    for nome, X in (("XGB2", curto), ("XGB18", longo)):
+        for k, (tr, va) in enumerate(dobras, 1):
+            seed = 20261212 + k
+            cv = StratifiedKFold(3, shuffle=True, random_state=seed)
+            internas = [(tr[i], tr[j]) for i, j in cv.split(X.iloc[tr], y[tr])]
+            medias, medias64 = [], []
+            for profundidade in (2, 4, None):
+                externo = profundidade is None
+                if externo:
+                    profundidade = (2, 4)[np.argmin(medias)]
+                    exigir(np.argmin(medias) == np.argmin(medias64), "Seleção sensível à precisão")
+                erros, erros64 = [], []
+                for treino, validacao in ([(tr, va)] if externo else internas):
+                    (pipe, xt, yt), (modelo, xv, prob) = next(pares)
+                    exigir(pipe is modelo and pipe[-1].max_depth == profundidade
+                           and pipe[-1].random_state == seed, "Seleção ou semente")
+                    exigir(xt.equals(X.iloc[treino]) and xv.equals(X.iloc[validacao])
+                           and np.array_equal(yt, y[treino]), "Partição ou atributos")
+                    exigir(np.array_equal(pipe.classes_, [0, 1]), "Ordem das classes")
+                    if nome == "XGB18":
+                        enc = pipe[0].named_transformers_["estado"]
+                        for c, categorias in zip(base.PAY, enc.categories_, strict=True):
+                            exigir(np.array_equal(categorias, np.unique(xt[c])), "Vocabulário")
+                    p = prob[:, 1].astype(float)
+                    obs = y[validacao]
+                    # O scorer binário da versão registrada usa as duas classes
+                    # com fator 1/2. O complemento é calculado na precisão de origem.
+                    negativo = 1 - prob[:, 1]
+                    erros64.append(np.mean((p-obs)**2))
+                    erros.append((erros64[-1] + np.mean((negativo-(1-obs))**2))/2)
+                    if externo:
+                        linha = escopo["resultado"].set_index(["modelo", "dobra"]).loc[(nome, k)]
+                        for chave, valor in metricas(obs, p).items():
+                            tol = 0 if chave in xgb.MATRIZ else 1e-10
+                            np.testing.assert_allclose(valor, linha[chave], rtol=0, atol=tol)
+                if not externo:
+                    medias.append(np.mean(erros))
+                    medias64.append(np.mean(erros64))
+            desvios.extend(np.abs(np.subtract(medias, medias64)))
+            perdas.extend(medias)
+    gravadas = [a["brier_interno"] for a in escopo["ajustes"]]
+    np.testing.assert_allclose(perdas, gravadas, atol=1e-10, rtol=0)
+    print("70 ajustes, 20 médias internas e 10 avaliações externas conferidos.",
+          "Maior desvio de Brier interno", np.max(np.abs(np.subtract(perdas, gravadas))))
+    print("Maior diferença das médias internas frente à forma escalar em float64", max(desvios))
+
+
+def reproduzir(fonte, pasta):
+    nb = json.loads(notebook(fonte).read_text("utf8"))
+    esperado = caderno(fonte)
+    destino = fuzzy.OUT if fonte.parent.name == "fuzzy" else base.OUT
+    for nome in ("dobras_ml.csv", "ajustes.csv"):
+        if destino == base.OUT:
+            (pasta / nome).write_bytes((base.OUT / nome).read_bytes())
+    escopo = {"__name__": "__main__"}
+    n = 0
+    for c, ref in zip(nb["cells"], esperado["cells"], strict=True):
+        exigir(c["source"] == ref["source"] and c["cell_type"] == ref["cell_type"], "Fonte")
+        if c["cell_type"] != "code":
+            continue
+        n += 1
+        exigir(c["execution_count"] == n, "Ordem das células")
+        imagens = []
+        escopo["_png"] = lambda p: imagens.append(base64.b64encode(p.read_bytes()).decode())
+        with redirect_stdout(io.StringIO()) as buf:
+            exec(compile("".join(ref["source"]), f"{fonte.name}#{n}", "exec"), escopo)
+        # O primeiro bloco só inicializa. Redirecionar antes do primeiro artefato.
+        escopo["OUT"] = pasta
+        saidas = c["outputs"]
+        exigir(all(o["output_type"] in ("stream", "display_data") for o in saidas), "Saída")
+        exigir(buf.getvalue() == "".join("".join(o.get("text", [])) for o in saidas), f"Texto {fonte}#{n}")
+        exigir(imagens == [o["data"]["image/png"] for o in saidas if "data" in o], "PNG")
+    arquivos = list(pasta.iterdir())
+    for p in arquivos:
+        exigir(sha(p) == sha(destino / p.name), f"Artefato divergente {p.name}")
+    print(fonte.stem, n, "células, texto, figuras e arquivos conferidos")
+    return escopo
+
+
+def executar():
+    exigir(revisao() == json.loads(REGISTRO.read_text("utf8"))["sha256"], "Revisão da auditoria")
+    fit, predict = Pipeline.fit, Pipeline.predict_proba
+    ajustes, previsoes = [], []
+
+    @wraps(fit)
+    def treinar(self, X, y, **kw):
+        ajustes.append((self, X, y))
+        return fit(self, X, y, **kw)
+
+    @wraps(predict)
+    def prever(self, X, **kw):
+        prob = predict(self, X, **kw)
+        previsoes.append((self, X, prob))
+        return prob
+
+    for fonte in FONTES:
+        with TemporaryDirectory(dir=".cache/tmp") as tmp:
+            if fonte == xgb.FONTE:
+                with patch.object(Pipeline, "fit", treinar), patch.object(Pipeline, "predict_proba", prever):
+                    escopo = reproduzir(fonte, Path(tmp))
+                fiscalizar_xgb(escopo, ajustes, previsoes)
+                ajustes.clear()
+                previsoes.clear()
+                del escopo
+            else:
+                reproduzir(fonte, Path(tmp))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["registrar"]:
+        registro = dict(instante=datetime.now().astimezone().isoformat(), sha256=revisao(),
+                        motivo="V1 interrompida na primeira pontuação interna. Preservar nomes "
+                               "de métodos com wraps. Repetir cadernos com o mesmo orçamento "
+                               "e critérios, sem modificação de modelos ou de resultados.")
+        with REGISTRO.open("x", encoding="utf8", newline="\n") as f:
+            json.dump(registro, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+    elif not sys.argv[1:]:
+        executar()
+    else:
+        raise SystemExit("Argumento inválido")

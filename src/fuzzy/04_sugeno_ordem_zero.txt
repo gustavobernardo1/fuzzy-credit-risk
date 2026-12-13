@@ -1,0 +1,107 @@
+# %% md
+# 4 · Sugeno de ordem zero com as mesmas quatro regras
+
+Este caderno reaproveita as entradas R e S, os trapézios, os antecedentes e a conjunção pelo mínimo do caderno 03. Na inferência de Sugeno, cada regra aponta para uma constante, o centro do triângulo de saída correspondente do Mamdani (baixo 1, médio 3, alto 5). Essas escolhas continuam sendo hipótese didática da equipe (D16), sem calibração nem validação. R conta os meses com código positivo de abril a agosto (0 a 5). S guarda o código positivo de setembro ou zero se ausente (0 a 9). Os graus são pertinências. A saída é um índice de alerta entre 1 e 5 nesta configuração, sem interpretação probabilística.
+
+O código está em [sugeno.py](../../src/fuzzy/sugeno.py). Nada aqui usa Y.
+# %% code
+from pathlib import Path
+import os, sys
+raiz = next(p for p in (Path.cwd(), *Path.cwd().parents) if (p/"experiments/stage04/complemento_plano.json").exists())
+os.chdir(raiz)
+if str(raiz) not in sys.path:
+    sys.path.insert(0, str(raiz))
+sys.dont_write_bytecode = True
+os.environ["MPLCONFIGDIR"] = str(raiz/".cache/mpl")
+import copy
+import numpy as np
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from src.fuzzy import sugeno as sg
+from src.fuzzy.figuras import mapa, exibir
+from src.fuzzy.executar import OUT, verificar
+verificar()
+plt.rcParams.update({"axes.spines.top":False, "axes.spines.right":False,
+                     "figure.facecolor":"white", "axes.titleweight":"bold"})
+# Edições interativas têm saídas separadas das do executor de referência.
+if "_png" not in globals():
+    OUT = raiz/".cache/estudo_fuzzy"
+    OUT.mkdir(parents=True, exist_ok=True)
+def mostrar(fig, nome):
+    exibir(fig, OUT / (nome + ".png"), globals().get("_png"))
+# %% md
+## Configuração editável
+
+Em uma cópia do caderno, edite os parâmetros abaixo. As contas à mão descrevem a configuração original. Cada termo é uma tupla trapezoidal (a,b,c,d) ou uma função vetorial de um argumento. Cada regra é ((termo de R, termo de S), rótulo do consequente). O dicionário de consequentes dá a constante de cada rótulo.
+# %% code
+termos = copy.deepcopy(sg.TERMOS)
+regras = list(sg.REGRAS)
+consequentes = dict(sg.CONSEQUENTES)
+conjuncao = np.minimum
+for ant, c in regras:
+    print(f"SE R é {ant[0]:5s} E S é {ant[1]:5s} ENTÃO alerta = {consequentes[c]} ({c})")
+# %% md
+## Inferência
+
+Para o caso x = (R, S), a ativação da regra i é $w_i=\min(\mu_{A_i}(R),\mu_{B_i}(S))$. A saída é a média ponderada
+
+$$y(x)=\frac{\sum_i w_i z_i}{\sum_i w_i}.$$
+
+Se $\sum_i w_i = 0$ o código interrompe. Como os pesos normalizados somam 1 e são não negativos, y é combinação convexa dos $z_i$ ativos e fica entre o menor e o maior deles.
+
+**Conta à mão.** Os graus de R e S vêm das rampas $u=\min(R/4,1)$ e $v=\min(S/2,1)$.
+
+| Caso | (pouca, muita), (fraco, forte) | $w_1..w_4$ | $\sum w_i z_i / \sum w_i$ | Mamdani |
+|---|---|---|---|---|
+| A, R=1, S=1 | (0,75, 0,25), (0,5, 0,5) | 0,5 / 0,5 / 0,25 / 0,25 | 5 / 1,5 = 10/3 | 3 |
+| B, R=3, S=0 | (0,25, 0,75), (1, 0) | 0,25 / 0 / 0,75 / 0 | 2,5 / 1 = 2,5 | 26/11 |
+| C, R=4, S=1 | (0, 1), (0,5, 0,5) | 0 / 0 / 0,5 / 0,5 | 4 / 1 = 4 | 4 |
+# %% code
+casos = pd.DataFrame({"R":[1,3,4], "S":[1,0,1]}, index=["A","B","C"])
+det = sg.sugeno0(casos, termos, regras, consequentes, conjuncao, detalhar=True)
+tabela = pd.DataFrame(det["W"], index=casos.index, columns=[f"w{i}" for i in range(1,len(regras)+1)])
+tabela["soma_w"] = det["W"].sum(axis=1)
+tabela["y"] = det["y"]
+print(tabela.round(6))
+print("Pesos normalizados por caso\n", det["Wn"].round(6))
+# %% md
+## Por que difere do Mamdani
+
+Agrupe as regras por consequente k. O centroide do caderno 03 é $\sum_k A(h_k)c_k/\sum_k A(h_k)$, com altura $h_k=\max_{i\to k} w_i$ e área cortada $A(h)=2h-h^2$. O Sugeno de ordem zero é $\sum_k H_k c_k/\sum_k H_k$ com $H_k=\sum_{i\to k} w_i$. O Sugeno soma as ativações das regras que têm o mesmo consequente. O Mamdani toma a maior ativação e calcula a área cortada. No caso A, as duas regras de alerta alto somam 0,75 em vez de 0,5, e a saída sobe de 3 para 10/3. No caso C, as duas regras ativas têm a mesma ativação e consequentes distintos, e as duas fórmulas coincidem.
+# %% code
+G = sg.grade()
+mamdani = pd.read_csv("results/stage04/grade.csv")
+assert (mamdani[["R","S"]].to_numpy() == G).all()
+grade = sg.sugeno0(G, termos, regras, consequentes, conjuncao, detalhar=True)
+somas = grade["W"].sum(axis=1)
+assert (somas > 0).all()
+np.testing.assert_allclose(grade["Wn"].sum(axis=1), 1, atol=1e-12, rtol=0)
+print("Pares cobertos", len(somas), "| menor denominador", somas.min())
+y0 = grade["y"]
+grade0 = mamdani.rename(columns={"alerta":"mamdani"}).assign(sugeno0=np.round(y0, 10))
+grade0["diferenca"] = grade0.sugeno0 - grade0.mamdani
+grade0.to_csv(OUT/"grade_sugeno0.csv", index=False)
+print("Escores distintos: Mamdani", grade0.mamdani.nunique(), "Sugeno0", grade0.sugeno0.nunique())
+print("Maior |diferença|", grade0.diferenca.abs().max().round(6), "| pares diferentes", int((grade0.diferenca.abs()>1e-9).sum()), "de 60 pares")
+m0 = y0.reshape(6, 10)
+print("Não decrescente em R e em S:", bool((np.diff(m0, axis=0) >= -1e-12).all() and (np.diff(m0, axis=1) >= -1e-12).all()))
+fig, axes = plt.subplots(1, 3, figsize=(14, 3.6), layout="constrained")
+mapa(axes[0], grade0.mamdani, "Mamdani (caderno 03)", vmin=1, vmax=5)
+mapa(axes[1], y0, "Sugeno ordem zero", vmin=1, vmax=5)
+mapa(axes[2], grade0.diferenca, "Sugeno0 − Mamdani", cmap="coolwarm", vmin=-.5, vmax=.5)
+mostrar(fig, "sugeno0_grade")
+# %% md
+## Uma troca de operador opcional
+
+Com o produto no lugar do mínimo, e porque pouca = 1 − muita e fraco = 1 − forte, as quatro ativações somam exatamente 1 em qualquer ponto. A divisão deixa de alterar os pesos. Isso é uma propriedade destas rampas complementares, não do método.
+# %% code
+det_p = sg.sugeno0(casos, termos, regras, consequentes, np.multiply, detalhar=True)
+print("Produto, casos A, B, C:", det_p["y"].round(6))
+soma_grade = sg.ativacoes(G, termos, regras, np.multiply)[1].sum(axis=1)
+print("Soma das ativações na grade com produto: mínimo", soma_grade.min(), "máximo", soma_grade.max())
+# %% md
+## Para modificar
+
+Experimente mudar apenas `consequentes["médio"]` para 4 e refaça os três casos. A contribuição da regra 3 muda sem alterar seu peso. O teste de cobertura interrompe a execução se faltar uma regra ativa.

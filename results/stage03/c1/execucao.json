@@ -1,0 +1,10 @@
+{
+  "lock_sha256": "b9dfce855d6632b3cc87f4732bc7ccadb62723383b64a1b0b62d1781b6ad41cf",
+  "n": 24000,
+  "eventos": 5309,
+  "n_P_zero": 1150,
+  "n_R_zero": 17789,
+  "n_sem_fluxos": 651,
+  "n_perfis_repetidos": 854,
+  "n_menos2_fatura_positiva": 1474
+}
