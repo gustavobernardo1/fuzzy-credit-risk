@@ -1,8 +1,8 @@
 # Representações fuzzy na análise de risco de crédito
 
-Investigação em andamento conduzida por estudantes de Matemática Aplicada e Computacional. **Quais características de uma variável justificam representá-la por conjuntos fuzzy?** A pergunta envolve a definição matemática dos conjuntos, o significado financeiro dos termos e a possível utilidade preditiva. As implementações apoiam esse estudo. A vantagem de uma representação sobre outra é uma questão empírica em aberto.
+Investigação sobre a representação fuzzy de variáveis na análise de risco de crédito. O objetivo é identificar em quais situações essa representação é matematicamente adequada, possui significado financeiro e pode contribuir para a análise preditiva. Os modelos implementados permitem explorar essas questões. A vantagem de uma representação sobre outra permanece uma questão empírica em aberto.
 
-**Leitura principal** · [Introdução aos sistemas fuzzy](docs/stage04/11_INTRODUCAO_SISTEMAS_FUZZY.md)
+**Sistemas de inferência** · [Introdução aos sistemas fuzzy](docs/stage04/11_INTRODUCAO_SISTEMAS_FUZZY.md)
 
 **Consulta rápida** · [Variáveis](docs/stage04/03_ANALISE_DAS_VARIAVEIS.md) · [Cadernos](notebooks/stage04/) · [Resultados](docs/stage04/06_RESULTADOS_CONVENCIONAIS.md) · [Auditoria matemática e computacional](docs/stage04/AUDITORIA_MATEMATICA_COMPUTACIONAL.md)
 
@@ -26,7 +26,7 @@ São **30.000 registros de clientes de cartão em Taiwan**, cada um com identifi
 
 Na [triagem de 14 bases](docs/DATASET_SELECTION_STUDY.md), pesaram a procedência verificável, o acesso aos dados e o calendário explícito de estados e fluxos. A South German Credit já trazia 17 de 20 campos categóricos ou discretizados. Restrições de acesso limitaram a auditoria de outras alternativas. A [justificativa da escolha](docs/stage04/02_JUSTIFICATIVA_BASE_UCI.md) registra os critérios e suas limitações.
 
-Na concessão, avalia-se uma solicitação na entrada. Aqui se estuda o comportamento de contas existentes. A mudança preserva a pergunta sobre representação de variáveis, mas a adequação desse recorte ainda será discutida com a professora.
+Na concessão, avalia-se uma solicitação na entrada. Aqui se estuda o comportamento de contas existentes. A mudança preserva a questão central sobre representação de variáveis, embora altere o contexto de aplicação. A adequação desse recorte permanece em avaliação.
 
 ### Uso na literatura
 
@@ -57,9 +57,9 @@ A [divisão estratificada](data/metadata/stage02_splits.json), com semente 20261
 
 Uma contagem exata admite diferentes graus de compatibilidade com o termo “recorrente”. A função característica assume 0 ou 1. Uma função de pertinência admite valores em [0, 1]. No exemplo didático, três meses com código positivo recebem pertinência 0,75 em “muita recorrência”. Esse grau expressa compatibilidade com a definição escolhida. A probabilidade de inadimplência responde a outra pergunta.
 
-O [roteiro preliminar](docs/stage04/05_CRITERIOS_DE_REPRESENTACAO_FUZZY.md) orienta a verificar unidade, disponibilidade, domínio e ordem, explicitar o predicado financeiro, justificar âncoras e transições e examinar cobertura e perda de informação. A falta de documentação de um código não caracteriza vaguidade linguística. A adequação semântica e o desempenho preditivo exigem avaliações distintas. O roteiro é uma proposta local. A análise individual, as funções e as regras definitivas cabem aos pesquisadores.
+O [roteiro preliminar](docs/stage04/05_CRITERIOS_DE_REPRESENTACAO_FUZZY.md) orienta a verificar unidade, disponibilidade, domínio e ordem, explicitar o predicado financeiro, justificar âncoras e transições e examinar cobertura e perda de informação. A falta de documentação de um código não caracteriza vaguidade linguística. A adequação semântica e o desempenho preditivo exigem avaliações distintas. Os critérios constituem uma proposta metodológica preliminar, ainda não validada. A avaliação individual das variáveis, a definição das funções de pertinência e a construção das regras permanecem em aberto.
 
-[Fundamentos](docs/stage04/04_FUNDAMENTOS_FUZZY.md) · **[Matriz em branco](docs/stage04/MATRIZ_VARIAVEIS_EM_BRANCO.md)** ([CSV](results/stage04/matriz_em_branco.csv)). A [triagem preliminar dos agentes](results/stage04/matriz.csv) é um registro histórico separado.
+[Fundamentos](docs/stage04/04_FUNDAMENTOS_FUZZY.md) · **[Matriz em branco](docs/stage04/MATRIZ_VARIAVEIS_EM_BRANCO.md)** ([CSV](results/stage04/matriz_em_branco.csv)). A [triagem exploratória preliminar](results/stage04/matriz.csv) é mantida separadamente e não constitui uma classificação definitiva.
 
 ## Modelos convencionais e resultados
 
@@ -87,7 +87,7 @@ ROC-AUC e AP avaliam ordenação. Menor Brier indica menor erro quadrático das 
 
 ## Sistemas de inferência fuzzy
 
-A [introdução principal](docs/stage04/11_INTRODUCAO_SISTEMAS_FUZZY.md) apresenta os quatro exemplos. A [referência matemática complementar](docs/stage04/11_SISTEMAS_DE_INFERENCIA_FUZZY.md) é opcional, conforme a [decisão D21](DECISIONS.md). Os antecedentes definem quanto cada regra é ativada por R e S. Os consequentes determinam a contribuição da regra para a saída.
+A [introdução aos sistemas de inferência](docs/stage04/11_INTRODUCAO_SISTEMAS_FUZZY.md) apresenta os quatro exemplos. Os desenvolvimentos matemáticos adicionais estão reunidos na [referência complementar](docs/stage04/11_SISTEMAS_DE_INFERENCIA_FUZZY.md). Os antecedentes definem quanto cada regra é ativada por R e S. Os consequentes determinam a contribuição da regra para a saída.
 
 | Caderno | Inferência e alcance |
 |---|---|
@@ -98,7 +98,7 @@ A [introdução principal](docs/stage04/11_INTRODUCAO_SISTEMAS_FUZZY.md) apresen
 
 **Evidência experimental na UCI.** Nas mesmas dobras e entradas da RF2, o Mamdani obteve AP de 0,4714 e ROC-AUC de 0,7338. A AP ficou abaixo da RF2 nas [cinco dobras](results/stage04/pares.csv). O alerta teve apenas oito valores distintos na grade e não representa uma probabilidade. Comparar regras manuais com uma floresta aprendida não isola o efeito da representação fuzzy.
 
-**Exercícios sintéticos.** Os cadernos 04 a 06 usam exemplos construídos e a grade de 60 pares teóricos, sem respostas de clientes. O [erro de aproximação](results/stage04_complemento/) mede o ajuste ao alvo sintético nos pontos estudados. Funções, regras e arquiteturas ilustram os mecanismos e permanecem provisórias.
+**Experimentos sintéticos.** Os cadernos 04 a 06 usam exemplos construídos e a grade de 60 pares teóricos, sem respostas de clientes. O [erro de aproximação](results/stage04_complemento/) mede o ajuste ao alvo sintético nos pontos estudados. Funções, regras e arquiteturas ilustram os mecanismos e permanecem provisórias.
 
 Oficinas para uso local · [Mamdani](docs/stage04/OFICINA.html) · [Comparação dos sistemas](docs/stage04/OFICINA_SISTEMAS_FUZZY.html)
 
@@ -156,4 +156,4 @@ Além dos estudos com a UCI, as referências centrais são Zadeh ([1965](https:/
 
 [Registros BibTeX](results/stage04/referencias.bib) · [Evidências por fonte](results/stage04/evidencias.csv) · [Decisões](DECISIONS.md) · [Diário de pesquisa](RESEARCH_LOG.md)
 
-Houve participação de IA na auditoria, programação, revisão e organização. A responsabilidade pela interpretação e pelas escolhas científicas cabe aos pesquisadores. O histórico de trabalho interno permanece local. Os identificadores Git anteriores nos registros remetem a esse histórico. O [protocolo inicial](METHODOLOGY.md) diz respeito à base de concessão. Para a UCI prevalecem as decisões e os planos específicos indicados acima.
+Ferramentas de inteligência artificial foram utilizadas como apoio à auditoria, à programação, à revisão e à organização dos materiais. Os identificadores Git anteriores à publicação referem-se ao histórico local de desenvolvimento. O [protocolo inicial](METHODOLOGY.md) refere-se à base de concessão; para a UCI, aplicam-se os protocolos experimentais específicos registrados no repositório.
