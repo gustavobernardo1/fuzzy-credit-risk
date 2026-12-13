@@ -84,14 +84,13 @@
 
 **Pacotes e verificações.** Regenerados `MATERIAL_COLEGA_FUZZY.zip` (103 entradas) e `MATERIAL_ESTUDO_E_REUNIAO.zip` (191 entradas) com conferência de links, CRC-32 e novos manifestos `SHA256SUMS.txt`. Aprovados os 77 testes executáveis da suíte, `scripts.auditoria_stage04`, conferência dos manifestos e execução de testes em extração limpa sob `.cache/tmp`, `pip check` e `git diff --check`. Reserva de 6.000 observações fechada.
 
-## 13/12/2026 ? Organiza??o para publica??o privada
+## 13/12/2026 · Publicação privada
 
-Por autoriza??o expressa do pesquisador, prepara??o de uma linha Git independente para a conta gustavobernardo1. A D21 permanece a ?ltima decis?o cient?fica. O hist?rico original, as instru??es internas e os dois pacotes com manifestos ficam locais. O hist?rico cont?m o e-mail de autoria e refer?ncias internas. A publica??o usa o endere?o de privacidade do GitHub. O README re?ne a apresenta??o cient?fica e a reprodu??o. Nos registros hist?ricos, links para instru??es e passagens de contexto exclu?das passam a indica??es de arquivo local. As notas de leitura do complemento fuzzy foram mantidas por esclarecerem os cadernos. Houve assist?ncia de IA na organiza??o e confer?ncia.
+Por autorização expressa do pesquisador, publicou-se a investigação em uma linha Git independente na conta gustavobernardo1. A D21 permanece a última decisão científica. O histórico original contém e-mail de autoria e referências internas e foi mantido localmente, assim como as instruções internas e os dois pacotes. Usou-se o endereço de privacidade do GitHub. O README reúne a apresentação científica e a reprodução. Links para registros internos omitidos foram identificados como arquivos locais. As notas de leitura do complemento fuzzy foram mantidas para esclarecer os cadernos. Houve assistência de IA na organização e na conferência.
 
-Confer?ncias locais antes do envio, sem novo ajuste ou consulta ? reserva:
+- Integridade dos pacotes D21 verificada por CRC e pelos 102 e 190 hashes dos manifestos. O roteiro inicial do recorte fuzzy é próprio desse pacote. Os sete cadernos, as duas leituras 11, as oficinas, os resultados e as implementações conferem com o pacote completo.
+- Passaram pip check, verificar() de scripts/auditoria_stage04.py e 22 testes. Foram 14 de test_stage04*.py, três de Cadernos em test_fuzzy.py e cinco de test_auditoria_stage04.py (calendário, ativação, identificabilidade, camadas e gradientes). Sem treinamento novo ou consulta à reserva.
+- Conferidos os caminhos, os vínculos internos, o índice Git e padrões de credenciais. Os vínculos do fragmento src/exploratory/fuzzy_intro.md são relativos ao documento gerado em docs. Preservaram-se finais de linha de arquivos congelados e espaços de formatação históricos. A varredura por padrões não constitui garantia absoluta.
+- A API do GitHub confirmou a visibilidade privada, a árvore do primeiro commit e a renderização do README. Uma falha de codificação do terminal afetou a acentuação desta entrada no primeiro envio e foi corrigida no registro final.
 
-- CRC e SHA-256 das 102 e 190 entradas manifestadas dos pacotes D21. O roteiro inicial do recorte fuzzy ? pr?prio desse pacote. Sete cadernos sem c?lulas com erro, ambas as leituras 11, oficinas, resultados e implementa??es conferidos contra o pacote completo.
-- Fun??o verificar de scripts/auditoria_stage04.py, 14 testes de test_stage04*.py e tr?s testes Cadernos de test_fuzzy.py. As divis?es usam apenas development(). Nenhuma repeti??o da auditoria com reajustes.
-- Inspe??o dos caminhos, dos v?nculos internos, do ?ndice e dos padr?es de credenciais. Os v?nculos do fragmento src/exploratory/fuzzy_intro.md s?o relativos ao documento gerado em docs. Preservados finais de linha dos arquivos congelados e espa?os de formata??o hist?ricos. Apenas posi??es autorizadas de desenvolvimento, sem microdados. A revis?o de seguran?a por padr?es n?o constitui garantia absoluta.
-
-Os hashes de revis?o Git anteriores remetem ao acervo local. A sele??o de representa??es permanece aberta. Nenhuma licen?a de c?digo foi atribu?da.
+Os hashes Git anteriores à publicação remetem ao acervo local. A escolha das representações permanece aberta. Nenhuma licença de código foi atribuída.
