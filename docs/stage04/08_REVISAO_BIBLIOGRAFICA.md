@@ -24,7 +24,7 @@
 
 ### 5. [Gacto, Alcalá e Herrera (2011) · Interpretabilidade de sistemas linguísticos](https://doi.org/10.1016/j.ins.2011.02.021)
 
-**Resumo e excertos da introdução.** Organizam medidas de interpretabilidade cruzando complexidade e semântica com base de regras e partições. Tratam de cobertura e distinguibilidade. Revisão metodológica, sem necessidade de uma coorte única ou código para aplicar a distinção. A taxonomia não valida nossa matriz nem mede compreensão dos estudantes. Motiva pedir que outra pessoa explique cada termo.
+**Resumo e excertos da introdução.** Organizam medidas de interpretabilidade cruzando complexidade e semântica com base de regras e partições. Tratam de cobertura e distinguibilidade. Revisão metodológica, sem necessidade de uma coorte única ou código para aplicar a distinção. A taxonomia não valida a matriz de avaliação nem mede a compreensão humana dos termos. Ela fundamenta a investigação da interpretabilidade semântica.
 
 ### 6. [Hunt, Haas e Brown (1995) · Inferência fuzzy e splines](https://pubmed.ncbi.nlm.nih.gov/7496588/)
 
