@@ -14,7 +14,7 @@ Use o [caderno 02 atualizado](../../notebooks/stage04/02_machine_learning_conven
 
 O [arquivo adicional](../../requirements-stage04-xgb.txt) inclui as dependências originais e fixa XGBoost 3.4.1. O [executor](../../src/stage04/xgb/executar.py) usa a [fonte ampliada](../../src/stage04/xgb/02_machine_learning_convencional_xgb.txt) e o [protocolo](../../src/stage04/xgb/protocolo.py). Verifica os dois registros e executa apenas XGB2 e XGB18. A opção `--somente-figura` ajusta o espaçamento das marcas do gráfico de diferenças usando a tabela já calculada. Os CSVs com sufixo `_com_xgb` consolidam os cinco modelos. Não recrie os registros em caso de divergência. O roteiro abaixo e os ZIPs anteriores correspondem à rodada original.
 
-Comece pelo [resumo da reunião](10_RESUMO_PARA_REUNIAO.md) e pelo [guia em dupla](09_GUIA_DE_ESTUDO.md). Abra a [oficina interativa](OFICINA.html) em um navegador local para mover as entradas e ver as áreas do Mamdani. Ela funciona sem rede. Os textos usam Markdown com matemática TeX. Os cadernos já contêm tabelas e figuras. Para apenas ler, não é preciso baixar dados nem instalar dependências.
+A [introdução aos sistemas de inferência fuzzy](11_INTRODUCAO_SISTEMAS_FUZZY.md) reúne os conceitos e as implementações principais. O [resumo da etapa inicial](10_RESUMO_PARA_REUNIAO.md) e o [roteiro de estudo](09_GUIA_DE_ESTUDO.md) permanecem disponíveis como registros complementares. Abra a [oficina interativa](OFICINA.html) em um navegador local para mover as entradas e ver as áreas do Mamdani. Ela funciona sem rede. Os textos usam Markdown com matemática TeX. Os cadernos já contêm tabelas e figuras. Para apenas ler, não é preciso baixar dados nem instalar dependências.
 
 | Material | Onde começar |
 |---|---|
