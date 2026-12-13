@@ -8,9 +8,9 @@
 - [Gacto, Alcalá e Herrera, 2011](https://www.sciencedirect.com/science/article/pii/S0020025511001034) distinguem complexidade e semântica tanto nas partições como nas regras. A discussão inclui cobertura e distinguibilidade. Duas funções quase idênticas com nomes opostos não formam um bom vocabulário só por serem poucas.
 - [Hunt, Haas e Brown, 1995](https://pubmed.ncbi.nlm.nih.gov/7496588/) dão precedente para equivalências funcionais com splines. A derivação local da etapa 3 mostra um caso explícito. Uma mesma curva admite interpretações diferentes.
 
-**Limite da busca.** No material consultado não encontramos uma escala universal validada que decida quais colunas de crédito fuzzificar. As referências sustentam conceitos e requisitos de interpretação. O roteiro e a classificação a seguir foram formulados para nossa reunião. Não são teste psicométrico, consenso entre especialistas ou sistema de pontos.
+**Limite da busca.** No material consultado não encontramos uma escala universal validada que decida quais colunas de crédito fuzzificar. As referências sustentam conceitos e requisitos de interpretação. O roteiro e a classificação a seguir constituem uma proposta metodológica preliminar. Não são teste psicométrico, consenso entre especialistas ou sistema de pontos.
 
-## Roteiro proposto pelos pesquisadores para discussão
+## Critérios preliminares de avaliação
 
 | Passo | O que demonstrar | O que fazer se faltar |
 |---|---|---|
