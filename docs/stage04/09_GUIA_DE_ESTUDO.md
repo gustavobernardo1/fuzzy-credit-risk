@@ -22,10 +22,3 @@
 10. **Funções.** Desenhem as duas rampas e os três triângulos do [caderno 03](../../notebooks/stage04/03_inferencia_fuzzy_introdutoria.ipynb). Localizem saturação em R=4 e S=2. Quantas entradas brutas produzem um único alerta 5 na grade? São 6 × 8 = 48 pares teóricos, sem afirmar que ocorram com a mesma frequência.
 11. **Mamdani.** Antes de abrir o resultado, cada estudante resolve um caso do [relatório 07](07_MODELO_FUZZY_INICIAL.md). Troquem contas e confiram o maior dos dois cortes de alerta alto. No caso A, somar ativações em vez de tomar máximo altera a área. No B, a saída é 26/11. Verifiquem os dois na malha numérica.
 
-## Ensaio de reunião · 15 minutos
-
-12. **Comparação.** Expliquem primeiro Mamdani contra RF2. Mostrem que ambos recebem as mesmas duas medidas. A regra é fixa e a floresta aprende. Depois expliquem RF2 contra RF18. O segundo contraste amplia o histórico e preserva códigos que a compressão apagou.
-13. **Limitações.** Cada pessoa enuncia a objeção mais forte ao próprio método. A floresta tem recall baixo no corte de aula e pode explorar dependência entre perfis. O sistema de regras empata muitos casos. Nenhum foi validado em outro período. O teste continua fechado.
-14. **Discussão.** Levem as respostas divergentes da matriz. Escolham uma hipótese que possa ser contrariada por dados ou por julgamento de especialistas. Perguntem se a orientadora prefere priorizar uma boa definição de recorrência, compreensão humana das regras ou previsão.
-
-**Pode esperar.** Leitura aprofundada das [onze referências](08_REVISAO_BIBLIOGRAFICA.md), demonstração de equivalências com splines, calibração com previsões internas, validação por grupos ou por tempo, custos, testes de estabilidade e estudos com pessoas. Não escolher nova arquitetura durante o ensaio. O produto desta etapa é uma pergunta melhor delimitada.
