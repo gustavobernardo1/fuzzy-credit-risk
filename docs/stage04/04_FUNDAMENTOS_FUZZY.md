@@ -77,8 +77,4 @@ $$s=\frac{\sum_j w_j f_j(x)}{\sum_j w_j}.$$
 
 Pesos 0,25 e 0,75 e consequentes constantes 1 e 5 dão 4. O cálculo é uma média de saídas locais. Ele não é a fórmula geral do centroide Mamdani. [Takagi e Sugeno (1985)](https://doi.org/10.1109/TSMC.1985.6313399) tratam de identificação de sistemas. Em ambos os casos, interpretar s como probabilidade exigiria trabalho adicional.
 
-## 7. Uma prova curta para levar à reunião
 
-Se $a<b$ e $x\in[a,b]$, ponha $u=(b-x)/(b-a)$ e $v=(x-a)/(b-a)$. Então $u+v=1$ e $au+bv=x$. Dois graus recuperam exatamente o dado neste trecho. Fora do trecho, saturar em (0,1) junta todos os valores maiores. Se os graus forem usados em uma combinação linear, o resultado é uma reta por trecho. Isso explica como uma spline pôde reproduzir o piloto anterior.
-
-Uma transformação determinística não inventa informação. Para $Z=T(X)$, escreva $\eta(X)=E[Y\mid X]$. O melhor preditor quadrático com Z é $E[\eta(X)\mid Z]$. A diferença entre os erros quadráticos ótimos com Z e com X é $E[\operatorname{Var}(\eta(X)\mid Z)]\ge0$, pela decomposição da variância condicional. Um modelo restrito ainda pode melhorar porque mudam aproximação e regularização. O [roteiro de triagem](05_CRITERIOS_DE_REPRESENTACAO_FUZZY.md) usa essa distinção. As derivações e os exemplos numéricos acima são locais.
